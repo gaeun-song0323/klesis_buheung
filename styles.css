@@ -2304,3 +2304,9 @@ button.cutmap__panel-link {
   height: 22px;
   font-size: 9px;
 }
+
+/* 도식 마커 — 좁은 화면에서 겹치지 않도록 축소 */
+@media (max-width: 719px) {
+  .cutmap__dot { width: 22px; height: 22px; font-size: 9px; }
+  .cutmap__dot--sm { width: 20px; height: 20px; font-size: 8px; }
+}
