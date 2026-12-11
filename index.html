@@ -40,7 +40,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Noto+Sans+KR:wght@300;400;500&family=Noto+Serif+KR:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261211c">
+<link rel="stylesheet" href="styles.css?v=20261211d">
 
 <!-- Structured data -->
 <script type="application/ld+json">
@@ -109,8 +109,10 @@
 
       <div class="hero__logo reveal" data-delay="80">
         <picture>
-          <source srcset="assets/logo.webp" type="image/webp">
-          <img src="assets/logo.png" alt="KLESIS × BUHEUNG — 소와 돼지, 식칼과 별로 이루어진 금빛 엠블럼" width="900" height="900" fetchpriority="high">
+          <source type="image/webp"
+                  srcset="assets/logo-600.webp 600w, assets/logo.webp 777w"
+                  sizes="(max-width: 719px) 58vw, 400px">
+          <img src="assets/logo.png" alt="KLESIS × BUHEUNG — 소와 돼지, 식칼과 별로 이루어진 금빛 엠블럼" width="777" height="777" fetchpriority="high">
         </picture>
       </div>
 
