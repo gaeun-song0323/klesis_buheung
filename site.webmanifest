@@ -1,0 +1,15 @@
+{
+  "name": "KLESIS × BUHEUNG 2008",
+  "short_name": "KLESIS",
+  "description": "2008년부터 마장동을 지켜온 부흥부산물이 2027년 6월 클레시스 × 부흥 2008로 다시 태어납니다.",
+  "lang": "ko",
+  "start_url": "/klesis-buheung/",
+  "scope": "/klesis-buheung/",
+  "display": "standalone",
+  "background_color": "#050505",
+  "theme_color": "#050505",
+  "icons": [
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "assets/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+  ]
+}

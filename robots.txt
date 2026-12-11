@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://gaeun-song0323.github.io/klesis-buheung/sitemap.xml
