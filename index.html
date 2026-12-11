@@ -71,10 +71,20 @@
 
 <div class="grain" aria-hidden="true"></div>
 
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+  <defs>
+    <radialGradient id="starGold" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#F7EBC4"/>
+      <stop offset="42%" stop-color="#E5C158"/>
+      <stop offset="100%" stop-color="#8C6D1F"/>
+    </radialGradient>
+  </defs>
+</svg>
+
 <header class="site-header" id="header">
   <div class="wrap site-header__inner">
     <a class="brand" href="#top" aria-label="클레시스 × 부흥 2008 홈">
-      <img class="brand__mark" src="assets/mark-96.png" alt="" width="96" height="96" aria-hidden="true">
+      <svg class="brand__star" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 0C50 30 35 45 0 50 35 55 50 70 50 100 50 70 65 55 100 50 65 45 50 30 50 0Z" fill="url(#starGold)"/></svg>
       <span class="brand__name">KLESIS <span class="brand__x">×</span> BUHEUNG</span>
     </a>
     <nav class="nav" aria-label="주요 섹션">
@@ -123,11 +133,6 @@
         <span class="hero__meta-new">KLESIS × BUHEUNG 2008</span>
       </p>
     </div>
-
-    <a class="scroll-cue" href="#story" aria-label="브랜드 스토리로 이동">
-      <span>SCROLL</span>
-      <span class="scroll-cue__line" aria-hidden="true"></span>
-    </a>
   </section>
 
   <!-- ── MARQUEE ──────────────────────────────────────────── -->
@@ -344,7 +349,7 @@
 <footer class="site-footer">
   <div class="wrap site-footer__inner">
     <div class="site-footer__brand">
-      <img src="assets/mark-96.png" alt="" width="96" height="96" aria-hidden="true">
+      <svg class="site-footer__star" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 0C50 30 35 45 0 50 35 55 50 70 50 100 50 70 65 55 100 50 65 45 50 30 50 0Z" fill="url(#starGold)"/></svg>
       <span>KLESIS × BUHEUNG 2008</span>
     </div>
     <p class="site-footer__addr">서울특별시 성동구 마장로35다길 10 <span class="dia" aria-hidden="true">◆</span> 부흥부산물</p>
