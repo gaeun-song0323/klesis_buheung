@@ -2300,7 +2300,7 @@ button.cutmap__panel-link {
 
 /* 도식 마커 — 10부위(돼지)용 컴팩트 사이즈 */
 .cutmap__dot--sm {
-  width: 24px;
-  height: 24px;
-  font-size: 9.5px;
+  width: 22px;
+  height: 22px;
+  font-size: 9px;
 }
