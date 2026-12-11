@@ -337,6 +337,10 @@ const CUTS = {
     go("menu");
     const card = document.getElementById(menuId);
     if (!card) return;
+    if (card.classList.contains("is-hidden")) {
+      const allPill = document.querySelector('[data-filter="all"]');
+      if (allPill) allPill.click();
+    }
     clearCardFocus();
     card.classList.add("is-focus");
     window.setTimeout(function () {
