@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://gaeun-song0323.github.io/klesi/sitemap.xml
+Sitemap: https://gaeun-song0323.github.io/klesis_buheung/sitemap.xml
