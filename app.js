@@ -248,8 +248,9 @@ const CUTS = {
     menu: "menu", order: "order", booking: "order",
     reviews: "reviews", review: "reviews",
     visit: "visit", location: "visit", contact: "visit",
+    member: "member", login: "member", join: "member", mypage: "member", points: "member",
   };
-  const VIEW_NAMES = ["home", "story", "menu", "order", "reviews", "visit"];
+  const VIEW_NAMES = ["home", "story", "menu", "order", "reviews", "member", "visit"];
   const viewEls = {};
   Array.prototype.forEach.call(document.querySelectorAll("[data-view]"), function (el) {
     viewEls[el.getAttribute("data-view")] = el;
@@ -539,6 +540,404 @@ const CUTS = {
     });
   });
 
+  /* 6-5. 체험용 회원 · 포인트 (localStorage) -------------------------- */
+  const MEMBER_ACCOUNTS_KEY = "klesis_buheung_member_accounts_v1";
+  const MEMBER_SESSION_KEY = "klesis_buheung_member_session_v1";
+  const WELCOME_POINT = 3000;
+  const REVIEW_POINT = 500;
+  const DEMO_PHONE = "01000000000";
+  const GRADES = [
+    { key: "BASIC", min: 0, rate: 3, cond: "가입 시" },
+    { key: "FAMILY", min: 300000, rate: 5, cond: "누적 30만 원 이상" },
+    { key: "MASTER", min: 1000000, rate: 7, cond: "누적 100만 원 이상" },
+  ];
+
+  const headerMember = document.getElementById("header-member");
+  const headerMemberLabel = document.getElementById("header-member-label");
+  const memberAuth = document.getElementById("member-auth");
+  const memberPanel = document.getElementById("member-panel");
+  const joinForm = document.getElementById("join-form");
+  const joinMsg = document.getElementById("join-msg");
+  const loginForm = document.getElementById("login-form");
+  const loginMsg = document.getElementById("login-msg");
+  const demoLoginBtn = document.getElementById("demo-login");
+  const toastEl = document.getElementById("toast");
+  const memberNameEl = document.getElementById("member-name");
+  const memberPhoneEl = document.getElementById("member-phone");
+  const memberGradeBadge = document.getElementById("member-grade-badge");
+  const memberPointsEl = document.getElementById("member-points");
+  const memberNextEl = document.getElementById("member-next");
+  const memberGradeEl = document.getElementById("member-grade");
+  const memberSpentEl = document.getElementById("member-spent");
+  const memberSinceEl = document.getElementById("member-since");
+  const pointLogEl = document.getElementById("point-log");
+  const memberLogoutBtn = document.getElementById("member-logout");
+  const memberResetBtn = document.getElementById("member-reset");
+  const memberMsgEl = document.getElementById("member-msg");
+
+  const digitsOf = (v) => String(v == null ? "" : v).replace(/[^0-9]/g, "");
+  const wonP = (n) => Number(n || 0).toLocaleString("ko-KR") + "P";
+  const dayLabel = () => {
+    const d = new Date();
+    return d.getFullYear() + ". " + pad2(d.getMonth() + 1) + ". " + pad2(d.getDate()) + ".";
+  };
+  const stampLabel = () => {
+    const d = new Date();
+    return dayLabel() + " " + pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+  };
+  const phoneLabel = (v) => {
+    const s = digitsOf(v);
+    if (s.length === 11) return s.slice(0, 3) + "-" + s.slice(3, 7) + "-" + s.slice(7);
+    if (s.length === 10) return s.slice(0, 3) + "-" + s.slice(3, 6) + "-" + s.slice(6);
+    return s || "-";
+  };
+
+  function readStore(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      if (!raw) return fallback;
+      const value = JSON.parse(raw);
+      return value == null ? fallback : value;
+    } catch (err) { return fallback; }
+  }
+
+  function writeStore(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); } catch (err) { /* 저장 불가 시 무시 */ }
+  }
+
+  let accounts = readStore(MEMBER_ACCOUNTS_KEY, {});
+  if (!accounts || typeof accounts !== "object" || Array.isArray(accounts)) accounts = {};
+  let sessionPhone = String(readStore(MEMBER_SESSION_KEY, "") || "");
+
+  function persistAccounts() { writeStore(MEMBER_ACCOUNTS_KEY, accounts); }
+
+  function currentAccount() {
+    if (!sessionPhone) return null;
+    const acc = accounts[sessionPhone];
+    return acc && typeof acc === "object" ? acc : null;
+  }
+
+  function gradeOf(acc) {
+    const spent = Number(acc && acc.spent) || 0;
+    let grade = GRADES[0];
+    GRADES.forEach(function (g) { if (spent >= g.min) grade = g; });
+    return grade;
+  }
+
+  function nextGradeOf(acc) {
+    const grade = gradeOf(acc);
+    return GRADES[GRADES.indexOf(grade) + 1] || null;
+  }
+
+  function addPointEntry(acc, type, label, amount) {
+    const delta = Math.round(Number(amount) || 0);
+    acc.points = Math.max(0, Math.round((Number(acc.points) || 0) + delta));
+    if (!Array.isArray(acc.history)) acc.history = [];
+    acc.history.unshift({
+      id: String(Date.now()) + "-" + Math.random().toString(16).slice(2, 7),
+      type: type,
+      label: label,
+      amount: delta,
+      balance: acc.points,
+      at: stampLabel(),
+    });
+    if (acc.history.length > 80) acc.history.length = 80;
+    return acc.points;
+  }
+
+  function createAccount(phone, name, nickname) {
+    const acc = {
+      phone: phone,
+      name: name,
+      nickname: nickname || "",
+      points: 0,
+      spent: 0,
+      since: dayLabel(),
+      history: [],
+    };
+    accounts[phone] = acc;
+    addPointEntry(acc, "welcome", "신규 가입 웰컴 포인트", WELCOME_POINT);
+    persistAccounts();
+    return acc;
+  }
+
+  function displayName(acc) {
+    const value = String((acc && (acc.nickname || acc.name)) || "회원").trim();
+    return value.length > 8 ? value.slice(0, 8) + "…" : value;
+  }
+
+  function toast(message) {
+    if (!toastEl) return;
+    toastEl.textContent = message;
+    toastEl.classList.add("is-on");
+    if (toast.timer) window.clearTimeout(toast.timer);
+    toast.timer = window.setTimeout(function () { toastEl.classList.remove("is-on"); }, 3600);
+  }
+
+  function setMsg(el, text, isError) {
+    if (!el) return;
+    el.textContent = text || "";
+    el.classList.toggle("is-error", !!isError);
+  }
+
+  function renderHeaderMember() {
+    const acc = currentAccount();
+    if (headerMemberLabel) {
+      const full = headerMemberLabel.querySelector(".header-member__full");
+      const short = headerMemberLabel.querySelector(".header-member__short");
+      const fullText = acc ? displayName(acc) + "님 · " + wonP(acc.points) : "로그인 · 가입";
+      const shortText = acc ? wonP(acc.points) : "로그인";
+      if (full && short) {
+        full.textContent = fullText;
+        short.textContent = shortText;
+      } else {
+        headerMemberLabel.textContent = fullText;
+      }
+    }
+    if (headerMember) {
+      headerMember.classList.toggle("is-logged", !!acc);
+      headerMember.setAttribute("title", acc ? "체험용 마이페이지 · 보유 " + wonP(acc.points) : "체험용 회원가입·로그인");
+      headerMember.setAttribute("aria-label", (acc ? displayName(acc) + "님, 보유 " + wonP(acc.points) + " · " : "") + "체험용 회원·포인트 마이페이지");
+    }
+  }
+
+  function renderPointLog(acc) {
+    if (!pointLogEl) return;
+    pointLogEl.textContent = "";
+    const list = acc && Array.isArray(acc.history) ? acc.history : [];
+    if (!list.length) {
+      const li = document.createElement("li");
+      li.className = "point-log__empty";
+      li.textContent = "아직 포인트 내역이 없습니다.";
+      pointLogEl.appendChild(li);
+      return;
+    }
+    list.forEach(function (entry) {
+      const delta = Number(entry.amount) || 0;
+      const li = document.createElement("li");
+      const label = document.createElement("span");
+      label.className = "point-log__label";
+      label.textContent = entry.label || "포인트";
+      const amount = document.createElement("span");
+      amount.className = "point-log__amt " + (delta >= 0 ? "is-plus" : "is-minus");
+      amount.textContent = (delta >= 0 ? "+" : "−") + wonP(Math.abs(delta));
+      const meta = document.createElement("span");
+      meta.className = "point-log__meta";
+      meta.textContent = (entry.at || "") + " · 잔액 " + wonP(entry.balance);
+      li.appendChild(label);
+      li.appendChild(amount);
+      li.appendChild(meta);
+      pointLogEl.appendChild(li);
+    });
+  }
+
+  function renderGradeTable(acc) {
+    const current = gradeOf(acc).key;
+    Array.prototype.forEach.call(document.querySelectorAll(".grade-table tr[data-grade]"), function (row) {
+      row.classList.toggle("is-current", row.getAttribute("data-grade") === current);
+    });
+  }
+
+  function syncReviewName(acc) {
+    const el = document.getElementById("review-name");
+    if (el && acc && !el.value.trim()) el.value = String(acc.nickname || acc.name || "").slice(0, 20);
+  }
+
+  function renderMember() {
+    const acc = currentAccount();
+    if (memberAuth) memberAuth.hidden = !!acc;
+    if (memberPanel) memberPanel.hidden = !acc;
+    renderHeaderMember();
+    if (memberMsgEl) setMsg(memberMsgEl, "");
+    if (!acc) { renderPointLog(null); return; }
+    const grade = gradeOf(acc);
+    const next = nextGradeOf(acc);
+    if (memberNameEl) memberNameEl.textContent = displayName(acc);
+    if (memberPhoneEl) memberPhoneEl.textContent = phoneLabel(acc.phone) + " · 체험 회원";
+    if (memberGradeBadge) memberGradeBadge.textContent = grade.key;
+    if (memberPointsEl) memberPointsEl.textContent = wonP(acc.points);
+    if (memberGradeEl) memberGradeEl.textContent = grade.key + " · " + grade.rate + "% 적립";
+    if (memberSpentEl) memberSpentEl.textContent = won(acc.spent || 0);
+    if (memberSinceEl) memberSinceEl.textContent = acc.since || "-";
+    if (memberNextEl) {
+      memberNextEl.textContent = next
+        ? "다음 등급 " + next.key + "까지 " + won(Math.max(0, next.min - (Number(acc.spent) || 0))) + " 남았습니다."
+        : "최고 등급입니다. 언제나 감사합니다.";
+    }
+    renderPointLog(acc);
+    renderGradeTable(acc);
+    syncReviewName(acc);
+  }
+
+  function afterSignIn(message) {
+    renderMember();
+    recalc();
+    if (message) toast(message);
+  }
+
+  function signIn(phone, message) {
+    sessionPhone = String(phone || "");
+    writeStore(MEMBER_SESSION_KEY, sessionPhone);
+    afterSignIn(message);
+  }
+
+  function signOut() {
+    sessionPhone = "";
+    writeStore(MEMBER_SESSION_KEY, "");
+    renderMember();
+    recalc();
+  }
+
+  if (joinForm) {
+    joinForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      const nameEl = document.getElementById("join-name");
+      const nickEl = document.getElementById("join-nick");
+      const phoneEl = document.getElementById("join-phone");
+      const name = nameEl ? nameEl.value.trim() : "";
+      const nick = nickEl ? nickEl.value.trim() : "";
+      const phone = digitsOf(phoneEl && phoneEl.value);
+      if (name.length < 1) {
+        setMsg(joinMsg, "이름을 적어 주세요.", true);
+        if (nameEl) nameEl.focus();
+        return;
+      }
+      if (phone.length < 9) {
+        setMsg(joinMsg, "휴대폰 번호를 정확히 적어 주세요. (예: 010-0000-0000)", true);
+        if (phoneEl) phoneEl.focus();
+        return;
+      }
+      setMsg(joinMsg, "");
+      const existing = accounts[phone];
+      if (existing) {
+        signIn(phone, "이미 만든 체험 계정으로 로그인했습니다. 보유 " + wonP(existing.points));
+        return;
+      }
+      createAccount(phone, name, nick);
+      joinForm.reset();
+      signIn(phone, "가입 완료! 웰컴 포인트 3,000P가 적립되었습니다.");
+    });
+  }
+
+  if (loginForm) {
+    loginForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      const phoneEl = document.getElementById("login-phone");
+      const phone = digitsOf(phoneEl && phoneEl.value);
+      if (phone.length < 9) {
+        setMsg(loginMsg, "휴대폰 번호를 정확히 적어 주세요. (예: 010-0000-0000)", true);
+        if (phoneEl) phoneEl.focus();
+        return;
+      }
+      const acc = accounts[phone];
+      if (!acc) {
+        setMsg(loginMsg, "이 기기에 저장된 체험 계정이 없습니다. 위의 체험용 회원가입을 먼저 해 주세요.", true);
+        return;
+      }
+      setMsg(loginMsg, "");
+      loginForm.reset();
+      signIn(phone, displayName(acc) + "님, 다시 오신 것을 환영합니다. 보유 " + wonP(acc.points));
+    });
+  }
+
+  if (demoLoginBtn) {
+    demoLoginBtn.addEventListener("click", function () {
+      let acc = accounts[DEMO_PHONE];
+      if (!acc) acc = createAccount(DEMO_PHONE, "체험", "체험단골");
+      signIn(DEMO_PHONE, "체험 계정으로 로그인했습니다. 보유 " + wonP(acc.points));
+    });
+  }
+
+  if (memberLogoutBtn) {
+    memberLogoutBtn.addEventListener("click", function () {
+      signOut();
+      toast("로그아웃했습니다. 체험 포인트는 이 기기에 그대로 남아 있습니다.");
+    });
+  }
+
+  let resetArmed = false;
+  let resetTimer = 0;
+  function disarmReset() {
+    resetArmed = false;
+    if (resetTimer) window.clearTimeout(resetTimer);
+    resetTimer = 0;
+    if (memberResetBtn) {
+      memberResetBtn.textContent = "체험 데이터 초기화";
+      memberResetBtn.classList.remove("is-armed");
+    }
+  }
+  if (memberResetBtn) {
+    memberResetBtn.addEventListener("click", function () {
+      if (!resetArmed) {
+        resetArmed = true;
+        memberResetBtn.textContent = "한 번 더 누르면 초기화됩니다";
+        memberResetBtn.classList.add("is-armed");
+        resetTimer = window.setTimeout(disarmReset, 4200);
+        return;
+      }
+      disarmReset();
+      accounts = {};
+      sessionPhone = "";
+      persistAccounts();
+      writeStore(MEMBER_SESSION_KEY, "");
+      renderMember();
+      recalc();
+      toast("체험 회원·포인트 데이터를 초기화했습니다.");
+    });
+  }
+
+  /* 6-6. 포인트 계산 — 주문서 합계와 연동 */
+
+  function pointsView() {
+    const base = calc();
+    const acc = currentAccount();
+    const balance = acc ? Math.max(0, Math.round(Number(acc.points) || 0)) : 0;
+    const input = document.getElementById("points-input");
+    let want = input ? Math.floor(Number(input.value) || 0) : 0;
+    if (!isFinite(want) || want < 0) want = 0;
+    const maxUse = Math.min(balance, base.sub);
+    const used = Math.min(want, maxUse);
+    const payable = Math.max(0, base.total - used);
+    const rate = acc ? gradeOf(acc).rate : 3;
+    const earn = acc ? Math.floor(payable * rate / 100) : 0;
+    return Object.assign({}, base, {
+      balance: balance,
+      maxUse: maxUse,
+      want: want,
+      used: used,
+      payable: payable,
+      rate: rate,
+      earn: earn,
+      loggedIn: !!acc,
+    });
+  }
+
+  function syncPointsBox(pv) {
+    const box = document.getElementById("points-box");
+    const hint = document.getElementById("points-hint");
+    if (box) box.hidden = !pv.loggedIn;
+    if (hint) hint.hidden = !!pv.loggedIn;
+    if (!pv.loggedIn) return;
+    const set = function (id, text) { const el = document.getElementById(id); if (el) el.textContent = text; };
+    set("points-have", wonP(pv.balance));
+    set("points-cap", "사용 가능 " + wonP(pv.maxUse));
+    set("points-used", "−" + wonP(pv.used));
+    set("points-payable", won(pv.payable));
+    set("points-rate", String(pv.rate));
+    set("points-earn", "+" + wonP(pv.earn));
+  }
+
+  function commitPoints(pv) {
+    const acc = currentAccount();
+    if (!acc || !pv.offer) return 0;
+    const item = pv.offer.name + " " + pv.offer.size;
+    if (pv.used > 0) addPointEntry(acc, "use", "주문 사용 · " + item, -pv.used);
+    if (pv.earn > 0) addPointEntry(acc, "earn", "주문 적립 · " + item, pv.earn);
+    acc.spent = (Number(acc.spent) || 0) + pv.payable;
+    persistAccounts();
+    return pv.earn;
+  }
+
   /* 7. 주문서 ------------------------------------------------------- */
   const form = document.getElementById("order-form");
   const select = document.getElementById("order-item");
@@ -555,6 +954,8 @@ const CUTS = {
   const sumFee = document.getElementById("sum-fee");
   const sumTotal = document.getElementById("sum-total");
   const summarySms = document.getElementById("order-sms");
+  const ptsInput = document.getElementById("points-input");
+  const ptsAll = document.getElementById("points-all");
   const resultBox = document.getElementById("order-result");
   const resultPre = document.getElementById("order-result-text");
   const resultSms = document.getElementById("result-sms");
@@ -653,21 +1054,22 @@ const CUTS = {
     return d.getFullYear() + ". " + pad2(d.getMonth() + 1) + ". " + pad2(d.getDate()) + ". " + pad2(d.getHours()) + ":" + pad2(d.getMinutes());
   }
 
-  function draftText() {
-    const c = calc();
+  function draftText(pv) {
+    const c = pv || pointsView();
     if (!c.offer) return "[클레시스 × 부흥 2008] 주문 문의 — 품목을 아직 고르지 않았습니다.";
     const lines = [
       "[클레시스 × 부흥 2008] 주문 문의",
       "· 품목 : " + c.offer.name + " (" + c.offer.size + ")",
       "· 수량 : " + qtyLabel(c.offer, c.qty),
-      "· 예상 금액 : " + won(c.total) + " (" + c.feeLabel + ")",
+      "· 예상 금액 : " + won(c.payable) + " (" + c.feeLabel + ")",
     ];
+    if (c.loggedIn && c.used > 0) lines.push("· 사용 포인트 : " + wonP(c.used) + " (적립 예정 " + wonP(c.earn) + ")");
     if (dateInput && dateInput.value) lines.push("· 희망 수령일 : " + dateLabel(dateInput.value));
     return lines.join("\n");
   }
 
-  function fullOrderText() {
-    const c = calc();
+  function fullOrderText(pv) {
+    const c = pv || pointsView();
     const lines = [
       "[클레시스 × 부흥 2008 주문서]",
       "· 품목 : " + c.offer.name + " (" + c.offer.size + ")",
@@ -675,10 +1077,18 @@ const CUTS = {
       "· 상품 금액 : " + won(c.sub),
       "· 배송비 : " + (c.fee ? won(c.fee) : (c.freeShipping ? "무료 (5만원 이상)" : "0원")) + " · " + c.feeLabel,
       "· 예상 합계 : " + won(c.total),
-      "· 희망 수령일 : " + dateLabel(dateInput && dateInput.value),
-      "· 성함 : " + (nameInput.value.trim() || "-"),
-      "· 연락처 : " + (phoneInput.value.trim() || "-"),
     ];
+    if (c.loggedIn) {
+      lines.push("· 사용 포인트 : " + (c.used > 0 ? "−" + wonP(c.used) : "0P"));
+      lines.push("· 최종 결제 예정 : " + won(c.payable));
+      lines.push("· 적립 예정 : " + wonP(c.earn) + " (" + c.rate + "%)");
+      lines.push("· 결제 후 예상 잔액 : " + wonP(Math.max(0, c.balance - c.used + c.earn)));
+    } else {
+      lines.push("· 최종 결제 예정 : " + won(c.payable));
+    }
+    lines.push("· 희망 수령일 : " + dateLabel(dateInput && dateInput.value));
+    lines.push("· 성함 : " + (nameInput.value.trim() || "-"));
+    lines.push("· 연락처 : " + (phoneInput.value.trim() || "-"));
     if (memoInput && memoInput.value.trim()) lines.push("· 요청사항 : " + memoInput.value.trim());
     lines.push("· 작성 : " + stamp());
     lines.push("※ 표시 금액은 예시 가격 기준이며, 실제 금액은 매장에서 시세·손질 후 확정됩니다.");
@@ -690,13 +1100,13 @@ const CUTS = {
   }
 
   function recalc() {
-    const c = calc();
+    const c = pointsView();
     if (c.offer) {
       sumItem.textContent = c.offer.name + " · " + c.offer.size;
       sumQty.textContent = qtyLabel(c.offer, c.qty);
       sumSub.textContent = won(c.sub);
       sumFee.textContent = c.fee ? won(c.fee) : (c.freeShipping ? "무료" : "0원");
-      sumTotal.textContent = won(c.total);
+      sumTotal.textContent = won(c.payable);
     } else {
       sumItem.textContent = "-";
       sumQty.textContent = "-";
@@ -704,7 +1114,8 @@ const CUTS = {
       sumFee.textContent = "0원";
       sumTotal.textContent = "0원";
     }
-    if (summarySms) summarySms.href = smsHref(draftText());
+    syncPointsBox(c);
+    if (summarySms) summarySms.href = smsHref(draftText(c));
   }
 
   function setQtyMode(offer) {
@@ -746,6 +1157,21 @@ const CUTS = {
   document.querySelectorAll('input[name="fulfil"]').forEach(function (r) {
     r.addEventListener("change", recalc);
   });
+  if (ptsInput) {
+    ptsInput.addEventListener("input", function () {
+      const pv = pointsView();
+      if (pv.want > pv.maxUse) ptsInput.value = String(pv.maxUse);
+      recalc();
+    });
+    ptsInput.addEventListener("change", recalc);
+  }
+  if (ptsAll) {
+    ptsAll.addEventListener("click", function () {
+      if (!ptsInput) return;
+      ptsInput.value = String(pointsView().maxUse);
+      recalc();
+    });
+  }
   [dateInput, nameInput, phoneInput, memoInput].forEach(function (el) {
     if (el) el.addEventListener("input", recalc);
   });
@@ -813,10 +1239,21 @@ const CUTS = {
     }
 
     orderMsg.textContent = "";
-    const text = fullOrderText();
+    const pv = pointsView();
+    const text = fullOrderText(pv);
     resultPre.textContent = text;
     resultSms.href = smsHref(text);
     resultBox.hidden = false;
+    if (pv.loggedIn) {
+      commitPoints(pv);
+      if (ptsInput) ptsInput.value = "0";
+      renderMember();
+      recalc();
+      const bits = [];
+      if (pv.used > 0) bits.push("포인트 " + wonP(pv.used) + " 사용");
+      if (pv.earn > 0) bits.push(wonP(pv.earn) + " 적립");
+      if (bits.length) toast(bits.join(" · "));
+    }
     resultBox.scrollIntoView({ behavior: "smooth", block: "start" });
     window.setTimeout(function () { resultBox.focus({ preventScroll: true }); }, 500);
     copyText(text, true);
@@ -987,9 +1424,21 @@ const CUTS = {
       saveReviews(list.slice(0, 20));
       renderReviews();
       reviewForm.reset();
-      reviewMsg.textContent = "후기를 남겼습니다. 이 브라우저에만 저장되며, 실제 공개 후기는 네이버 플레이스에 남겨 주세요.";
+      const acc = currentAccount();
+      if (acc) {
+        addPointEntry(acc, "review", "후기 작성 적립", REVIEW_POINT);
+        persistAccounts();
+        renderMember();
+        recalc();
+        reviewMsg.textContent = "후기를 남겼습니다. 체험 포인트 +500P가 적립되었습니다. (이 브라우저에만 저장)";
+        toast("후기 작성 +500P 적립되었습니다.");
+      } else {
+        reviewMsg.textContent = "후기를 남겼습니다. 로그인하면 후기 작성 500P가 적립됩니다. (이 브라우저에만 저장)";
+      }
     });
   }
 
   renderReviews();
+  renderMember();
+  recalc();
 })();

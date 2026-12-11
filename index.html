@@ -41,7 +41,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Noto+Sans+KR:wght@300;400;500&family=Noto+Serif+KR:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261211p">
+<link rel="stylesheet" href="styles.css?v=20261211q">
 
 <!-- Structured data -->
 <script type="application/ld+json">
@@ -97,10 +97,16 @@
       <a href="#reviews">Reviews</a>
       <a href="#visit">Visit</a>
     </nav>
-    <a class="header-badge" href="#visit" aria-label="오픈 일정과 오시는 길 보기">
-      <span class="header-badge__dot" aria-hidden="true"></span>
-      <span>2027. 06</span>
-    </a>
+    <div class="header-actions">
+      <a class="header-badge" href="#visit" aria-label="오픈 일정과 오시는 길 보기">
+        <span class="header-badge__dot" aria-hidden="true"></span>
+        <span>2027. 06</span>
+      </a>
+      <a class="header-member" id="header-member" href="#member" aria-label="체험용 회원·포인트 마이페이지">
+        <svg class="header-member__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><circle cx="12" cy="8.4" r="3.4"/><path d="M4.8 20c.7-3.6 3.6-5.6 7.2-5.6s6.5 2 7.2 5.6"/></svg>
+        <span class="header-member__label" id="header-member-label"><span class="header-member__full">로그인 · 가입</span><span class="header-member__short">로그인</span></span>
+      </a>
+    </div>
   </div>
 </header>
 
@@ -654,6 +660,30 @@
               <span>예상 합계</span>
               <strong id="sum-total">0원</strong>
             </div>
+
+            <div class="points-box" id="points-box" hidden>
+              <div class="points-box__top">
+                <span>체험 포인트</span>
+                <strong id="points-have">0P</strong>
+              </div>
+              <div class="points-box__use">
+                <label for="points-input">포인트 사용 <span class="points-box__cap" id="points-cap">사용 가능 0P</span></label>
+                <div class="points-box__input">
+                  <input type="number" id="points-input" name="points" inputmode="numeric" min="0" step="100" value="0" aria-describedby="points-cap">
+                  <button type="button" id="points-all">전액 사용</button>
+                </div>
+              </div>
+              <dl class="points-box__lines">
+                <div><dt>사용 포인트</dt><dd id="points-used">−0P</dd></div>
+                <div><dt>최종 결제 예정</dt><dd id="points-payable">0원</dd></div>
+                <div><dt>예상 적립 <span id="points-rate">3</span>%</dt><dd id="points-earn">+0P</dd></div>
+              </dl>
+              <p class="points-box__note">체험용 포인트로, 실제 결제에는 사용되지 않습니다.</p>
+            </div>
+            <p class="points-hint" id="points-hint">
+              <a href="#member">로그인</a>하면 보유 포인트를 사용하고 결제 금액의 3%를 적립받을 수 있습니다. <span>(체험)</span>
+            </p>
+
             <p class="order-summary__note">※ 예시 가격 기준입니다. 실제 금액은 매장에서 시세·손질 후 확정됩니다.</p>
             <div class="order-btns">
               <a class="btn btn--gold" id="order-sms" href="sms:022922210">주문 내용 문자로 보내기</a>
@@ -793,11 +823,146 @@
     </div>
   </section>
 
+  <!-- ── MEMBERSHIP (체험용) ──────────────────────────────── -->
+  <section class="section member view" id="member" data-view="member" aria-labelledby="member-title">
+    <div class="wrap">
+      <div class="section__head reveal">
+        <p class="section__label"><span>05</span> MEMBERSHIP</p>
+        <h2 class="section__title" id="member-title">
+          단골에게 드리는<br>
+          <em>클레시스 포인트.</em>
+        </h2>
+        <p class="section__desc">
+          가입하면 바로 3,000P, 주문할 때마다 결제 금액의 3%, 후기를 남기면 500P.
+          2027년 6월 정식 오픈에 앞서, 지금 이 화면에서 미리 체험해 보세요.
+        </p>
+      </div>
+
+      <p class="member-demo-note reveal" data-delay="40">
+        ※ 체험용 데모 화면입니다. 입력 정보와 포인트는 현재 기기 브라우저에만 임시 저장되며, 실제 오픈 시 정식 회원/스토어 시스템과 연동됩니다.
+      </p>
+
+      <!-- 로그아웃 상태 -->
+      <div class="member-auth reveal" id="member-auth" data-delay="80">
+        <article class="member-card">
+          <p class="member-card__label">JOIN</p>
+          <h3 class="member-card__title">체험용 회원가입</h3>
+          <p class="member-card__desc">
+            이름과 휴대폰 번호만 적으면 비밀번호 없이 바로 가입되고,
+            <strong>웰컴 포인트 3,000P</strong>가 자동으로 적립됩니다.
+          </p>
+          <form class="member-form" id="join-form" novalidate>
+            <div class="field">
+              <label for="join-name">이름</label>
+              <input type="text" id="join-name" name="name" maxlength="20" autocomplete="name" placeholder="예: 송가은">
+            </div>
+            <div class="field">
+              <label for="join-nick">닉네임 <span class="field__hint">(선택)</span></label>
+              <input type="text" id="join-nick" name="nickname" maxlength="12" placeholder="예: 마장동 단골">
+            </div>
+            <div class="field field--wide">
+              <label for="join-phone">휴대폰 번호</label>
+              <input type="tel" id="join-phone" name="phone" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="010-0000-0000">
+            </div>
+            <p class="member-msg field--wide" id="join-msg" role="status"></p>
+            <button class="btn btn--gold field--wide" type="submit">체험용 가입하기</button>
+          </form>
+          <div class="member-alt">
+            <button class="btn btn--ghost" type="button" id="demo-login">체험 계정으로 바로 둘러보기</button>
+            <p class="member-alt__note">이름·번호 입력 없이 3,000P가 담긴 체험 계정으로 시작합니다.</p>
+          </div>
+        </article>
+
+        <article class="member-card member-card--login">
+          <p class="member-card__label">SIGN IN</p>
+          <h3 class="member-card__title">로그인</h3>
+          <p class="member-card__desc">이 기기에서 만든 체험 계정은 휴대폰 번호로 다시 로그인할 수 있습니다.</p>
+          <form class="member-form member-form--single" id="login-form" novalidate>
+            <div class="field field--wide">
+              <label for="login-phone">휴대폰 번호</label>
+              <input type="tel" id="login-phone" name="phone" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="010-0000-0000">
+            </div>
+            <p class="member-msg field--wide" id="login-msg" role="status"></p>
+            <button class="btn btn--ghost field--wide" type="submit">로그인</button>
+          </form>
+          <ul class="member-points-guide">
+            <li><span>신규 가입</span><b>3,000P</b></li>
+            <li><span>주문 적립</span><b>결제 금액의 3%</b></li>
+            <li><span>후기 작성</span><b>500P</b></li>
+          </ul>
+        </article>
+      </div>
+
+      <!-- 로그인 상태: 마이페이지 -->
+      <div class="member-panel reveal" id="member-panel" data-delay="80" hidden>
+        <article class="member-hero">
+          <div class="member-hero__top">
+            <div>
+              <p class="member-hello"><strong id="member-name">-</strong>님, 반갑습니다.</p>
+              <p class="member-hello__sub" id="member-phone">-</p>
+            </div>
+            <span class="member-grade-badge" id="member-grade-badge">BASIC</span>
+          </div>
+
+          <div class="member-points">
+            <span>보유 포인트</span>
+            <strong id="member-points">0P</strong>
+            <em id="member-next">다음 등급까지 남은 금액을 계산 중입니다.</em>
+          </div>
+
+          <dl class="member-meta">
+            <div><dt>회원 등급</dt><dd id="member-grade">BASIC · 3% 적립</dd></div>
+            <div><dt>누적 구매</dt><dd id="member-spent">0원</dd></div>
+            <div><dt>가입일</dt><dd id="member-since">-</dd></div>
+          </dl>
+
+          <div class="member-actions">
+            <a class="btn btn--gold" href="#order">주문서에서 포인트 쓰기</a>
+            <button class="btn btn--ghost" type="button" id="member-logout">로그아웃</button>
+            <button class="member-reset" type="button" id="member-reset">체험 데이터 초기화</button>
+          </div>
+          <p class="member-msg" id="member-msg" role="status"></p>
+        </article>
+
+        <article class="member-block">
+          <p class="member-block__head">POINT HISTORY</p>
+          <ul class="point-log" id="point-log"></ul>
+        </article>
+
+        <div class="member-side">
+          <article class="member-block">
+            <p class="member-block__head">POINT BENEFITS</p>
+            <ul class="member-points-guide member-points-guide--full">
+              <li><span>신규 가입</span><b>3,000P</b><em>가입 즉시 웰컴 적립</em></li>
+              <li><span>주문 적립</span><b>결제 금액의 3%</b><em>등급에 따라 최대 7%</em></li>
+              <li><span>후기 작성</span><b>500P</b><em>후기 1건당 1회 적립</em></li>
+            </ul>
+          </article>
+
+          <article class="member-block">
+            <p class="member-block__head">MEMBER GRADE</p>
+            <table class="grade-table">
+              <thead>
+                <tr><th scope="col">등급</th><th scope="col">조건</th><th scope="col">적립</th></tr>
+              </thead>
+              <tbody>
+                <tr data-grade="BASIC"><td><b>BASIC</b></td><td>가입 시</td><td>3%</td></tr>
+                <tr data-grade="FAMILY"><td><b>FAMILY</b></td><td>누적 30만 원 이상</td><td>5%</td></tr>
+                <tr data-grade="MASTER"><td><b>MASTER</b></td><td>누적 100만 원 이상</td><td>7%</td></tr>
+              </tbody>
+            </table>
+            <p class="member-block__note">누적 구매 금액은 체험 주문의 결제 예정 금액 합계로 계산됩니다. 등급과 적립률은 예시입니다.</p>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- ── LOCATION & CONTACT ───────────────────────────────── -->
   <section class="section location view" id="location" data-view="visit" aria-labelledby="location-title">
     <div class="wrap">
       <div class="section__head reveal">
-        <p class="section__label"><span>05</span> LOCATION &amp; CONTACT</p>
+        <p class="section__label"><span>06</span> LOCATION &amp; CONTACT</p>
         <h2 class="section__title" id="location-title">
           마장동, <em>그 자리</em>에서.
         </h2>
@@ -968,6 +1133,8 @@
   </a>
 </nav>
 
-<script src="app.js?v=20261211p"></script>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="app.js?v=20261211q"></script>
 </body>
 </html>
