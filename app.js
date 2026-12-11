@@ -1,8 +1,12 @@
-/* KLESIS × BUHEUNG 2008 — teaser site script
+/* KLESIS × BUHEUNG 2008 — site script
    -------------------------------------------------------------
-   공식 채널 주소가 생기면 아래 CHANNELS 의 url 만 채우면 됩니다.
-   url 이 빈 채널은 "준비 중" 상태로 남고, 주소를 넣는 순간
-   자동으로 바로가기 링크로 바뀝니다.
+   · 공식 채널 주소가 생기면 아래 CHANNELS 의 url 만 채우면 됩니다.
+     url 이 빈 채널은 "준비 중" 상태로 남고, 주소를 넣는 순간
+     자동으로 바로가기 링크로 바뀝니다.
+   · 품목·가격은 index.html 의 각 .menu-card 의 data-offers 에서
+     읽어 주문서 선택지와 합계 계산에 씁니다.
+     형식: "용량:가격:단위,용량:가격:단위"  (예: 1kg:32000:kg,600g:20000:팩)
+   · 매장 전화번호는 STORE.phone 한 곳만 바꾸면 화면 전체에 반영됩니다.
 ------------------------------------------------------------- */
 const CHANNELS = {
   instagram: { url: "" },   // 예: "https://www.instagram.com/klesis_buheung"
@@ -12,7 +16,113 @@ const CHANNELS = {
   smartstore: { url: "" },  // 예: "https://smartstore.naver.com/klesisbuheung"
 };
 
+const STORE = {
+  phone: "02-2292-2210",
+  phoneDial: "+82222922210",
+};
+
+/* 소·돼지 부위 도식에서 부위를 눌렀을 때 보여 줄 설명 */
+const CUTS = {
+  "beef-yangji": {
+    label: "BEEF CUT · 01",
+    name: "양지 · 양",
+    en: "BRISKET & FLANK",
+    use: ["국거리", "수육", "전골"],
+    price: "1kg 27,000원~",
+    desc: "앞다리 안쪽에서 목까지 이어지는 부위로, 살코기와 지방이 고르게 섞여 있습니다. 오래 끓여도 질기지 않아 국거리·수육에 가장 많이 쓰입니다.",
+    menu: "m-yangji",
+  },
+  "beef-gopchang": {
+    label: "BEEF CUT · 02",
+    name: "곱창 · 대창",
+    en: "GOPCHANG & DAECHANG",
+    use: ["구이", "전골"],
+    price: "1kg 32,000원~",
+    desc: "소의 작은창(곱창)과 큰창(대창). 곱창은 쫄깃하고 구수하며, 대창은 지방이 많아 소금구이로 구우면 고소합니다.",
+    menu: "m-gopchang",
+  },
+  "beef-makchang": {
+    label: "BEEF CUT · 03",
+    name: "막창",
+    en: "MAKCHANG",
+    use: ["숯불구이", "전골"],
+    price: "1kg 34,000원~",
+    desc: "소의 네 번째 위(막창). 두툼한 벌집 모양으로, 겉을 바삭하게 구우면 씹는 맛이 좋습니다.",
+    menu: "m-makchang",
+  },
+  "beef-special": {
+    label: "BEEF CUT · 04",
+    name: "특수부위",
+    en: "SPECIAL CUTS",
+    use: ["구이"],
+    price: "600g 39,000원~",
+    desc: "치마살·업진살·토시살처럼 한 마리에 조금씩만 나오는 부위. 지방이 적고 육향이 진해 구이로 인기가 많습니다.",
+    menu: "m-special",
+  },
+  "beef-sagol": {
+    label: "BEEF CUT · 05",
+    name: "사골 · 우족",
+    en: "SAGOL & UJOK",
+    use: ["곰탕", "수육"],
+    price: "사골 1kg 8,000원~",
+    desc: "사골은 곰탕·설렁탕 국물의 기본이 되고, 우족은 콜라겐이 많아 수육·족편에 씁니다.",
+    menu: "m-sagol",
+  },
+  "pork-hangjeong": {
+    label: "PORK CUT · 01",
+    name: "항정",
+    en: "HANGJEONG",
+    use: ["구이", "수육"],
+    price: "1kg 21,000원~",
+    desc: "돼지 목에서 어깨로 이어지는 부위로, 근막 사이사이에 지방이 섞여 쫄깃합니다. 구이·수육 모두 좋습니다.",
+    menu: "m-pork-samgyeop",
+  },
+  "pork-osori": {
+    label: "PORK CUT · 02",
+    name: "오소리감투",
+    en: "OSORI GAMTU",
+    use: ["전골", "탕"],
+    price: "1kg 12,000원~",
+    desc: "돼지의 위(염통) 부위로 두툼하고 쫀득합니다. 매운탕·전골에 넣어 오래 끓여야 제 맛이 납니다.",
+    menu: "m-pork-osori",
+  },
+  "pork-gopchang": {
+    label: "PORK CUT · 03",
+    name: "돼지 곱창",
+    en: "PORK GOPCHANG",
+    use: ["구이", "전골"],
+    price: "1kg 18,000원~",
+    desc: "돼지의 작은창. 잡내를 잡아 손질해 두어 구이나 전골에 바로 쓸 수 있습니다.",
+    menu: "m-pork-offal",
+  },
+  "pork-samgyeop": {
+    label: "PORK CUT · 04",
+    name: "삼겹",
+    en: "SAMGYEOP",
+    use: ["구이", "수육"],
+    price: "1kg 21,000원~",
+    desc: "돼지 배 부위로 지방과 살코기가 층을 이룹니다. 구이·수육 어디에나 무난하게 쓰입니다.",
+    menu: "m-pork-samgyeop",
+  },
+  "pork-makchang": {
+    label: "PORK CUT · 05",
+    name: "돼지 막창",
+    en: "PORK MAKCHANG",
+    use: ["숯불구이"],
+    price: "1kg 18,000원~",
+    desc: "돼지의 큰창으로 두툼하고 쫄깃합니다. 숯불구이에 가장 많이 쓰이는 부위입니다.",
+    menu: "m-pork-offal",
+  },
+};
+
 (function () {
+  "use strict";
+
+  /* 0. 공통 도우미 ------------------------------------------------ */
+  const won = (n) => Number(n).toLocaleString("ko-KR") + "원";
+  const pad2 = (n) => String(n).padStart(2, "0");
+  const $ = (sel, root) => (root || document).querySelector(sel);
+
   /* 1. 채널 링크 연결 ------------------------------------------------ */
   document.querySelectorAll("[data-channel]").forEach(function (el) {
     const key = el.getAttribute("data-channel");
@@ -29,6 +139,14 @@ const CHANNELS = {
       if (state) state.textContent = "바로가기";
     } else {
       el.addEventListener("click", function (e) { e.preventDefault(); });
+    }
+  });
+
+  /* 전화 링크 일괄 반영 */
+  document.querySelectorAll('a[href^="tel:"]').forEach(function (a) {
+    a.href = "tel:" + STORE.phoneDial;
+    if (a.textContent.indexOf("02-") !== -1 && a.closest(".info-list, .channels, .site-footer")) {
+      a.textContent = STORE.phone;
     }
   });
 
@@ -64,4 +182,581 @@ const CHANNELS = {
   }
   onScroll();
   window.addEventListener("scroll", onScroll, { passive: true });
+
+  /* 4. 현재 섹션 표시 (상단 내비 · 모바일 독) ------------------------ */
+  const sectionIds = ["story", "menu", "order", "reviews", "location"];
+  const sectionEls = sectionIds.map((id) => document.getElementById(id)).filter(Boolean);
+  const navLinks = Array.prototype.slice.call(document.querySelectorAll('.nav a, .dock a'));
+  function setActiveSection(id) {
+    navLinks.forEach(function (a) {
+      a.classList.toggle("is-active", a.getAttribute("href") === "#" + id);
+    });
+  }
+  if ("IntersectionObserver" in window && sectionEls.length) {
+    const secIo = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) setActiveSection(e.target.id);
+      });
+    }, { rootMargin: "-45% 0px -50% 0px", threshold: 0 });
+    sectionEls.forEach((el) => secIo.observe(el));
+  }
+
+  /* 5. 부위 도식 ---------------------------------------------------- */
+  const cutDots = Array.prototype.slice.call(document.querySelectorAll("[data-cut]"));
+  const cutPanel = document.getElementById("cut-panel");
+  const menuCards = Array.prototype.slice.call(document.querySelectorAll(".menu-card"));
+
+  function clearCardFocus() {
+    menuCards.forEach((c) => c.classList.remove("is-focus"));
+  }
+
+  function renderCut(id) {
+    const cut = CUTS[id];
+    if (!cut || !cutPanel) return;
+    cutPanel.textContent = "";
+
+    const kicker = document.createElement("p");
+    kicker.className = "cutmap__panel-kicker";
+    kicker.textContent = cut.label;
+
+    const name = document.createElement("h3");
+    name.className = "cutmap__panel-name";
+    name.textContent = cut.name;
+
+    const en = document.createElement("p");
+    en.className = "cutmap__panel-en";
+    en.textContent = cut.en;
+
+    const desc = document.createElement("p");
+    desc.className = "cutmap__panel-desc";
+    desc.textContent = cut.desc;
+
+    const meta = document.createElement("ul");
+    meta.className = "cutmap__panel-meta";
+    cut.use.forEach(function (u) {
+      const li = document.createElement("li");
+      li.textContent = u;
+      meta.appendChild(li);
+    });
+    const priceLi = document.createElement("li");
+    priceLi.className = "is-price";
+    priceLi.textContent = cut.price + " (예시)";
+    meta.appendChild(priceLi);
+
+    cutPanel.appendChild(kicker);
+    cutPanel.appendChild(name);
+    cutPanel.appendChild(en);
+    cutPanel.appendChild(desc);
+    cutPanel.appendChild(meta);
+
+    if (cut.menu) {
+      const link = document.createElement("a");
+      link.className = "cutmap__panel-link";
+      link.href = "#" + cut.menu;
+      link.innerHTML = '<span>이 부위 품목 보기</span><span aria-hidden="true">↓</span>';
+      link.addEventListener("click", function () {
+        clearCardFocus();
+        const card = document.getElementById(cut.menu);
+        if (card) {
+          card.classList.add("is-focus");
+          window.setTimeout(function () { card.classList.remove("is-focus"); }, 3600);
+        }
+      });
+      cutPanel.appendChild(link);
+    }
+  }
+
+  function selectCut(id, btn) {
+    cutDots.forEach(function (d) {
+      const on = d === btn;
+      d.classList.toggle("is-active", on);
+      d.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    clearCardFocus();
+    const cut = CUTS[id];
+    if (cut && cut.menu) {
+      const card = document.getElementById(cut.menu);
+      if (card) card.classList.add("is-focus");
+    }
+    renderCut(id);
+  }
+
+  cutDots.forEach(function (btn) {
+    btn.setAttribute("aria-pressed", "false");
+    btn.addEventListener("click", function () { selectCut(btn.getAttribute("data-cut"), btn); });
+  });
+
+  /* 6. 품목 필터 ---------------------------------------------------- */
+  const pills = Array.prototype.slice.call(document.querySelectorAll("[data-filter]"));
+  pills.forEach(function (pill) {
+    pill.addEventListener("click", function () {
+      const f = pill.getAttribute("data-filter");
+      pills.forEach(function (p) {
+        const on = p === pill;
+        p.classList.toggle("is-active", on);
+        p.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      menuCards.forEach(function (card) {
+        const show = f === "all" || card.getAttribute("data-cat") === f;
+        card.classList.toggle("is-hidden", !show);
+      });
+    });
+  });
+
+  /* 7. 주문서 ------------------------------------------------------- */
+  const form = document.getElementById("order-form");
+  const select = document.getElementById("order-item");
+  const qtyInput = document.getElementById("order-qty");
+  const qtyHint = document.getElementById("order-qty-hint");
+  const dateInput = document.getElementById("order-date");
+  const nameInput = document.getElementById("order-name");
+  const phoneInput = document.getElementById("order-phone");
+  const memoInput = document.getElementById("order-memo");
+  const orderMsg = document.getElementById("order-msg");
+  const sumItem = document.getElementById("sum-item");
+  const sumQty = document.getElementById("sum-qty");
+  const sumSub = document.getElementById("sum-sub");
+  const sumFee = document.getElementById("sum-fee");
+  const sumTotal = document.getElementById("sum-total");
+  const summarySms = document.getElementById("order-sms");
+  const resultBox = document.getElementById("order-result");
+  const resultPre = document.getElementById("order-result-text");
+  const resultSms = document.getElementById("result-sms");
+  const copyBtn = document.getElementById("copy-order");
+  const editBtn = document.getElementById("result-edit");
+
+  /* 7-1. 카드의 data-offers 로 주문 선택지 구성 */
+  const groups = { beef: null, pork: null };
+  if (select) {
+    select.textContent = "";
+    const placeholder = document.createElement("option");
+    placeholder.value = "";
+    placeholder.textContent = "품목을 선택해 주세요";
+    select.appendChild(placeholder);
+
+    groups.beef = document.createElement("optgroup");
+    groups.beef.label = "소 · 한우";
+    groups.pork = document.createElement("optgroup");
+    groups.pork.label = "돼지 · 한돈";
+
+    menuCards.forEach(function (card) {
+      const menuId = card.getAttribute("data-menu");
+      const name = card.getAttribute("data-name");
+      const animal = card.getAttribute("data-animal") === "pork" ? "pork" : "beef";
+      const offers = (card.getAttribute("data-offers") || "").split(",");
+      card._offers = [];
+      offers.forEach(function (raw, i) {
+        const parts = raw.split(":");
+        if (parts.length < 3) return;
+        const offer = { size: parts[0], price: Number(parts[1]), unit: parts[2], name: name, menu: menuId };
+        card._offers.push(offer);
+        const opt = document.createElement("option");
+        opt.value = menuId + "::" + i;
+        opt.textContent = name + " · " + offer.size + " — " + won(offer.price);
+        opt.dataset.menu = menuId;
+        opt.dataset.name = name;
+        opt.dataset.size = offer.size;
+        opt.dataset.price = String(offer.price);
+        opt.dataset.unit = offer.unit;
+        groups[animal].appendChild(opt);
+      });
+    });
+    select.appendChild(groups.beef);
+    select.appendChild(groups.pork);
+  }
+
+  function currentOffer() {
+    if (!select) return null;
+    const opt = select.options[select.selectedIndex];
+    if (!opt || !opt.value) return null;
+    return {
+      menu: opt.dataset.menu,
+      name: opt.dataset.name,
+      size: opt.dataset.size,
+      price: Number(opt.dataset.price),
+      unit: opt.dataset.unit,
+    };
+  }
+
+  function fulfil() {
+    const radio = document.querySelector('input[name="fulfil"]:checked');
+    if (!radio) return { label: "마장동 스토어 픽업", fee: 0 };
+    const fee = Number(radio.dataset.fee || 0);
+    const freeOver = Number(radio.dataset.freeOver || 0);
+    return { label: radio.value, fee: fee, freeOver: freeOver };
+  }
+
+  function qtyValue() {
+    const v = parseFloat(qtyInput && qtyInput.value);
+    return isFinite(v) && v > 0 ? v : 0;
+  }
+
+  function qtyLabel(offer, qty) {
+    if (!offer) return "-";
+    const n = Number.isInteger(qty) ? qty : qty.toFixed(1);
+    if (offer.unit === "kg") return n + "kg";
+    if (offer.unit === "세트") return n + "세트";
+    return n + "팩";
+  }
+
+  function calc() {
+    const offer = currentOffer();
+    const sub = offer ? Math.round(offer.price * qtyValue()) : 0;
+    const f = fulfil();
+    const freeShipping = f.freeOver > 0 && sub >= f.freeOver;
+    const fee = f.fee && !freeShipping ? f.fee : 0;
+    return { offer: offer, qty: qtyValue(), sub: sub, fee: fee, feeLabel: f.label, freeShipping: freeShipping, total: sub + fee };
+  }
+
+  function dateLabel(v) {
+    if (!v) return "가능한 빨리";
+    const p = v.split("-");
+    return p[0] + ". " + p[1] + ". " + p[2] + ".";
+  }
+
+  function stamp() {
+    const d = new Date();
+    return d.getFullYear() + ". " + pad2(d.getMonth() + 1) + ". " + pad2(d.getDate()) + ". " + pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+  }
+
+  function draftText() {
+    const c = calc();
+    if (!c.offer) return "[클레시스 × 부흥 2008] 주문 문의 — 품목을 아직 고르지 않았습니다.";
+    const lines = [
+      "[클레시스 × 부흥 2008] 주문 문의",
+      "· 품목 : " + c.offer.name + " (" + c.offer.size + ")",
+      "· 수량 : " + qtyLabel(c.offer, c.qty),
+      "· 예상 금액 : " + won(c.total) + " (" + c.feeLabel + ")",
+    ];
+    if (dateInput && dateInput.value) lines.push("· 희망 수령일 : " + dateLabel(dateInput.value));
+    return lines.join("\n");
+  }
+
+  function fullOrderText() {
+    const c = calc();
+    const lines = [
+      "[클레시스 × 부흥 2008 주문서]",
+      "· 품목 : " + c.offer.name + " (" + c.offer.size + ")",
+      "· 수량 : " + qtyLabel(c.offer, c.qty),
+      "· 상품 금액 : " + won(c.sub),
+      "· 배송비 : " + (c.fee ? won(c.fee) : (c.freeShipping ? "무료 (5만원 이상)" : "0원")) + " · " + c.feeLabel,
+      "· 예상 합계 : " + won(c.total),
+      "· 희망 수령일 : " + dateLabel(dateInput && dateInput.value),
+      "· 성함 : " + (nameInput.value.trim() || "-"),
+      "· 연락처 : " + (phoneInput.value.trim() || "-"),
+    ];
+    if (memoInput && memoInput.value.trim()) lines.push("· 요청사항 : " + memoInput.value.trim());
+    lines.push("· 작성 : " + stamp());
+    lines.push("※ 표시 금액은 예시 가격 기준이며, 실제 금액은 매장에서 시세·손질 후 확정됩니다.");
+    return lines.join("\n");
+  }
+
+  function smsHref(text) {
+    return "sms:" + STORE.phone.replace(/[^0-9]/g, "") + "?body=" + encodeURIComponent(text);
+  }
+
+  function recalc() {
+    const c = calc();
+    if (c.offer) {
+      sumItem.textContent = c.offer.name + " · " + c.offer.size;
+      sumQty.textContent = qtyLabel(c.offer, c.qty);
+      sumSub.textContent = won(c.sub);
+      sumFee.textContent = c.fee ? won(c.fee) : (c.freeShipping ? "무료" : "0원");
+      sumTotal.textContent = won(c.total);
+    } else {
+      sumItem.textContent = "-";
+      sumQty.textContent = "-";
+      sumSub.textContent = "0원";
+      sumFee.textContent = "0원";
+      sumTotal.textContent = "0원";
+    }
+    if (summarySms) summarySms.href = smsHref(draftText());
+  }
+
+  function setQtyMode(offer) {
+    if (!qtyInput || !offer) return;
+    const isKg = offer.unit === "kg";
+    qtyInput.step = isKg ? "0.5" : "1";
+    qtyInput.min = isKg ? "0.5" : "1";
+    if (qtyHint) qtyHint.textContent = isKg ? "(kg)" : offer.unit === "세트" ? "(세트)" : "(팩)";
+    const v = parseFloat(qtyInput.value);
+    if (!isFinite(v) || v < Number(qtyInput.min)) qtyInput.value = qtyInput.min;
+    recalc();
+  }
+
+  if (select) {
+    select.addEventListener("change", function () {
+      const opt = select.options[select.selectedIndex];
+      if (opt && opt.value) {
+        const unit = opt.dataset.unit;
+        qtyInput.value = unit === "kg" ? "1" : "1";
+      }
+      setQtyMode(currentOffer());
+      orderMsg.textContent = "";
+      orderMsg.classList.remove("is-error");
+    });
+  }
+  if (qtyInput) {
+    qtyInput.addEventListener("input", recalc);
+    qtyInput.addEventListener("change", recalc);
+  }
+  document.querySelectorAll(".qty__btn").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      const step = parseFloat(btn.getAttribute("data-step")) || 1;
+      const min = parseFloat(qtyInput.min) || 0.5;
+      const v = (parseFloat(qtyInput.value) || min) + step;
+      qtyInput.value = String(Math.max(min, Math.round(v * 10) / 10));
+      recalc();
+    });
+  });
+  document.querySelectorAll('input[name="fulfil"]').forEach(function (r) {
+    r.addEventListener("change", recalc);
+  });
+  [dateInput, nameInput, phoneInput, memoInput].forEach(function (el) {
+    if (el) el.addEventListener("input", recalc);
+  });
+
+  if (dateInput) {
+    const t = new Date();
+    dateInput.min = t.getFullYear() + "-" + pad2(t.getMonth() + 1) + "-" + pad2(t.getDate());
+  }
+  recalc();
+
+  /* 7-2. 메뉴 카드 → 주문서로 담기 */
+  document.querySelectorAll("[data-order-item]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      const menuId = btn.getAttribute("data-order-item");
+      const target = Array.prototype.slice.call(select.options).find(function (o) { return o.value.indexOf(menuId + "::") === 0; });
+      if (target) {
+        select.value = target.value;
+        setQtyMode(currentOffer());
+        select.dispatchEvent(new Event("change"));
+      }
+      const orderSection = document.getElementById("order");
+      if (orderSection) orderSection.scrollIntoView({ behavior: "smooth", block: "start" });
+      window.setTimeout(function () { if (select) select.focus({ preventScroll: true }); }, 620);
+    });
+  });
+
+  /* 7-3. 제출 → 주문서 요약 */
+  function markError(el) {
+    if (!el) return;
+    el.style.borderColor = "rgba(224, 139, 116, 0.8)";
+    el.addEventListener("input", function () { el.style.borderColor = ""; }, { once: true });
+  }
+
+  function submitOrder(e) {
+    e.preventDefault();
+    orderMsg.classList.remove("is-error");
+    const offer = currentOffer();
+    if (!offer) {
+      orderMsg.textContent = "품목을 선택해 주세요.";
+      orderMsg.classList.add("is-error");
+      markError(select);
+      select.focus();
+      return;
+    }
+    if (!(qtyValue() > 0)) {
+      orderMsg.textContent = "수량을 확인해 주세요.";
+      orderMsg.classList.add("is-error");
+      markError(qtyInput);
+      qtyInput.focus();
+      return;
+    }
+    if (!nameInput.value.trim()) {
+      orderMsg.textContent = "성함을 적어 주세요.";
+      orderMsg.classList.add("is-error");
+      markError(nameInput);
+      nameInput.focus();
+      return;
+    }
+    const digits = phoneInput.value.replace(/[^0-9]/g, "");
+    if (digits.length < 8) {
+      orderMsg.textContent = "연락처를 정확히 적어 주세요. (예: 010-0000-0000)";
+      orderMsg.classList.add("is-error");
+      markError(phoneInput);
+      phoneInput.focus();
+      return;
+    }
+
+    orderMsg.textContent = "";
+    const text = fullOrderText();
+    resultPre.textContent = text;
+    resultSms.href = smsHref(text);
+    resultBox.hidden = false;
+    resultBox.scrollIntoView({ behavior: "smooth", block: "start" });
+    window.setTimeout(function () { resultBox.focus({ preventScroll: true }); }, 500);
+    copyText(text, true);
+  }
+
+  function legacyCopy(text) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.top = "-1000px";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand("copy"); } catch (err) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  function copyText(text, silent) {
+    function done(ok) {
+      if (silent && !ok) return;
+      if (copyBtn) copyBtn.textContent = ok ? "복사되었습니다 ✓" : "복사가 안 되면 내용을 직접 선택해 주세요";
+      window.setTimeout(function () { if (copyBtn) copyBtn.textContent = "주문서 복사"; }, 2600);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(legacyCopy(text)); });
+    } else {
+      done(legacyCopy(text));
+    }
+  }
+
+  if (form) form.addEventListener("submit", submitOrder);
+
+  if (copyBtn) {
+    copyBtn.addEventListener("click", function () {
+      copyText(resultPre.textContent || "", false);
+    });
+  }
+  if (editBtn) {
+    editBtn.addEventListener("click", function () {
+      resultBox.hidden = true;
+      if (form) form.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  }
+
+  /* 8. 후기 (브라우저 저장 미리보기) -------------------------------- */
+  const REVIEW_KEY = "klesis_buheung_reviews_v1";
+  const reviewForm = document.getElementById("review-form");
+  const reviewMsg = document.getElementById("review-msg");
+  const reviewName = document.getElementById("review-name");
+  const reviewText = document.getElementById("review-text");
+  const myReviews = document.getElementById("my-reviews");
+  const myGrid = document.getElementById("my-review-grid");
+  const myCount = document.getElementById("my-review-count");
+
+  function loadReviews() {
+    try {
+      const raw = localStorage.getItem(REVIEW_KEY);
+      const list = raw ? JSON.parse(raw) : [];
+      return Array.isArray(list) ? list : [];
+    } catch (err) { return []; }
+  }
+
+  function saveReviews(list) {
+    try { localStorage.setItem(REVIEW_KEY, JSON.stringify(list)); } catch (err) { /* 저장 불가 시 무시 */ }
+  }
+
+  function stars(n) {
+    const full = "★".repeat(Math.max(0, Math.min(5, n)));
+    const empty = "★".repeat(5 - Math.max(0, Math.min(5, n)));
+    const p = document.createElement("p");
+    p.className = "review-card__stars";
+    p.setAttribute("aria-label", n + "점");
+    p.textContent = full;
+    if (empty) {
+      const i = document.createElement("i");
+      i.textContent = empty;
+      p.appendChild(i);
+    }
+    return p;
+  }
+
+  function renderReviews() {
+    if (!myGrid) return;
+    const list = loadReviews();
+    myGrid.textContent = "";
+    list.forEach(function (item) {
+      const card = document.createElement("article");
+      card.className = "review-card";
+
+      const top = document.createElement("div");
+      top.className = "review-card__top";
+      top.appendChild(stars(Number(item.rating) || 5));
+      const badge = document.createElement("span");
+      badge.className = "review-card__badge";
+      badge.textContent = "내 후기";
+      top.appendChild(badge);
+
+      const text = document.createElement("p");
+      text.className = "review-card__text";
+      text.textContent = item.text;
+
+      const meta = document.createElement("div");
+      meta.className = "review-card__meta";
+      const who = document.createElement("span");
+      who.textContent = item.name + " · " + (item.date || "");
+      const del = document.createElement("button");
+      del.type = "button";
+      del.className = "review-card__del";
+      del.textContent = "삭제";
+      del.setAttribute("aria-label", item.name + " 후기 삭제");
+      del.addEventListener("click", function () {
+        saveReviews(loadReviews().filter(function (r) { return r.id !== item.id; }));
+        renderReviews();
+        if (reviewMsg) {
+          reviewMsg.classList.remove("is-error");
+          reviewMsg.textContent = "후기를 삭제했습니다.";
+        }
+      });
+      meta.appendChild(who);
+      meta.appendChild(del);
+
+      card.appendChild(top);
+      card.appendChild(text);
+      card.appendChild(meta);
+      myGrid.appendChild(card);
+    });
+
+    if (myReviews) myReviews.hidden = list.length === 0;
+    if (myCount) myCount.textContent = list.length ? "(" + list.length + "개)" : "";
+  }
+
+  if (reviewForm) {
+    reviewForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      reviewMsg.classList.remove("is-error");
+      const checked = reviewForm.querySelector('input[name="rating"]:checked');
+      if (!checked) {
+        reviewMsg.textContent = "별점을 선택해 주세요.";
+        reviewMsg.classList.add("is-error");
+        return;
+      }
+      if (!reviewName.value.trim()) {
+        reviewMsg.textContent = "이름 또는 닉네임을 적어 주세요.";
+        reviewMsg.classList.add("is-error");
+        markError(reviewName);
+        reviewName.focus();
+        return;
+      }
+      if (reviewText.value.trim().length < 5) {
+        reviewMsg.textContent = "후기를 5자 이상 적어 주세요.";
+        reviewMsg.classList.add("is-error");
+        markError(reviewText);
+        reviewText.focus();
+        return;
+      }
+      const d = new Date();
+      const list = loadReviews();
+      list.unshift({
+        id: String(Date.now()),
+        rating: Number(checked.value),
+        name: reviewName.value.trim().slice(0, 20),
+        text: reviewText.value.trim().slice(0, 300),
+        date: d.getFullYear() + ". " + pad2(d.getMonth() + 1) + ". " + pad2(d.getDate()) + ".",
+      });
+      saveReviews(list.slice(0, 20));
+      renderReviews();
+      reviewForm.reset();
+      reviewMsg.textContent = "후기를 남겼습니다. 이 브라우저에만 저장되며, 실제 공개 후기는 네이버 플레이스에 남겨 주세요.";
+    });
+  }
+
+  renderReviews();
 })();

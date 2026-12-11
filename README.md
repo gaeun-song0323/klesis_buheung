@@ -1,10 +1,10 @@
-# KLESIS × BUHEUNG 2008 — 공식 티저 홈페이지
+# KLESIS × BUHEUNG 2008 — 공식 홈페이지
 
-클레시스 × 부흥 2008 (마장동 부흥부산물 리뉴얼 브랜드)의 2027년 6월 오픈을 알리는 원페이지 티저 사이트입니다.
+클레시스 × 부흥 2008 (마장동 부흥부산물 리뉴얼 브랜드)의 원페이지 사이트입니다.
 
 - **배포 주소**: https://gaeun-song0323.github.io/klesis_buheung/
 - **저장소**: https://github.com/gaeun-song0323/klesis_buheung
-- 구성: Hero → Brand Story(3가지 약속 · 연혁) → Location & Contact(주소 · 네이버 플레이스 · 공식 채널) → Footer
+- 구성: Hero → Brand Story(3가지 약속 · 연혁) → **Menu & Cuts(부위 도식 · 품목 8종)** → **Order(주문서 작성)** → **Reviews(네이버 리뷰 · 후기 미리보기)** → **Location(3사 지도 길찾기)** → Footer
 
 ## 파일 구성
 
@@ -12,14 +12,50 @@
 | --- | --- |
 | `index.html` | 페이지 본문과 메타태그(OG, Twitter, JSON-LD) |
 | `styles.css` | 다크 럭셔리 스타일 (딥 블랙 #050505 / 골드 #D4AF37·#E5C158) |
-| `app.js` | 채널 링크 설정, 등장 애니메이션, 헤더 스크롤 상태 |
+| `app.js` | 채널 링크, 부위 도식, 품목 필터, 주문서 계산, 후기 저장, 섹션 표시 |
 | `assets/logo.png` · `logo.webp` · `logo-600.*` | 로고 원본에서 검은 배경을 투명하게 처리한 메인 비주얼 |
+| `assets/menu-*.jpg` · `.webp` | 메뉴 사진 8종 (AI 생성 이미지, 1200×1200) |
+| `assets/cut-cow.svg` · `cut-pig.svg` | 소·돼지 부위 도식 실루엣 (골드 라인) |
 | `assets/og-image.jpg` | 카카오톡·SNS 공유 썸네일 (1200×630) |
 | `assets/favicon.ico` · `favicon-32/64.png` · `apple-touch-icon.png` · `icon-512.png` | 파비콘·앱 아이콘 (로고의 별 모티브) |
 | `robots.txt` · `sitemap.xml` · `site.webmanifest` | 검색엔진·PWA 기본 설정 |
 
-## 공식 채널 주소 연결 방법
+## 자주 고치는 곳
 
+### 1) 매장 전화번호
+`app.js` 맨 위 `STORE` 한 곳만 바꾸면 전화·문자 링크 전체에 반영됩니다.
+
+```js
+const STORE = { phone: "02-2292-2210", phoneDial: "+82222922210" };
+```
+
+(현재 번호는 네이버 플레이스 '부흥부산물'에 등록된 매장 번호입니다.)
+
+### 2) 품목·가격 (예시 → 실제 가격)
+품목 카드는 `index.html`의 `<article class="menu-card" …>` 하나가 한 품목입니다.
+아래 세 곳만 고치면 화면·주문서·합계 계산이 함께 바뀝니다.
+
+```html
+<article class="menu-card" id="m-gopchang"
+         data-menu="m-gopchang"            <!-- 주문서 연결 키 -->
+         data-name="한우 곱창·대창 모둠"     <!-- 주문서에 찍히는 이름 -->
+         data-animal="beef"                 <!-- beef | pork -->
+         data-cat="beef-offal"              <!-- 필터 분류 -->
+         data-offers="1kg:32000:kg,600g:20000:팩">  <!-- 용량:가격:단위 -->
+```
+
+- `data-offers` 형식: `용량:가격:단위` 를 쉼표로 구분 (`단위`는 `kg` / `팩` / `세트`)
+- 카드 안의 `<h3>`, `menu-card__use`(사용 용도), `menu-card__price`(화면 표시 가격)도 같이 고쳐 주세요.
+- 가격을 실제 값으로 바꾼 뒤에는 `.notice`의 "예시" 안내 문구를 알맞게 수정하거나 지우면 됩니다.
+
+### 3) 배송비·수령 방식
+`index.html`의 수령 방식 라디오 3개에 `data-fee`(배송비), `data-free-over`(무료 기준 금액)가 있습니다.
+
+```html
+<input type="radio" name="fulfil" value="전국 택배" data-fee="4000" data-free-over="50000">
+```
+
+### 4) 공식 채널 주소
 `app.js` 맨 위 `CHANNELS` 객체에 주소만 넣으면 해당 버튼이 "준비 중"에서 "바로가기"로
 자동 전환되며 새 창으로 열립니다.
 
@@ -33,16 +69,34 @@ const CHANNELS = {
 };
 ```
 
-주소가 비어 있는 채널은 클릭해도 이동하지 않는 "준비 중" 상태로 유지됩니다.
+### 5) 부위 설명 문구
+`app.js`의 `CUTS` 객체(부위별 이름 · 용도 · 가격 예시 · 설명)를 고치면
+부위 표시를 눌렀을 때 나오는 설명 카드가 바뀝니다.
 
-## 고칠 때
+## 주문·후기 저장 방식 (정적 사이트)
 
-`styles.css` · `app.js`를 고치면 `index.html`의 `styles.css?v=...` / `app.js?v=...`
-버전 숫자도 함께 올려 주세요(브라우저 캐시 때문에 예전 파일이 보일 수 있습니다).
+- **주문서**: 서버가 없으므로 결제·주문 저장은 하지 않습니다. 입력값으로 주문서 요약을 만들어
+  클립보드에 복사하고, `sms:`(문자) · `tel:`(전화) 링크로 매장에 보내는 방식입니다.
+  카카오톡 채널 주문은 추후 연결 예정입니다.
+- **후기**: 브라우저 `localStorage`(`klesis_buheung_reviews_v1`)에만 저장되는 미리보기입니다.
+  다른 기기·다른 방문자에게는 보이지 않으며, 실제 공개 후기는 네이버 플레이스에 남깁니다.
+
+## 배포
+
 `main` 브랜치에 커밋·푸시하면 1~2분 안에 GitHub Pages에 반영됩니다.
+`styles.css` · `app.js`를 고치면 `index.html`의 `?v=...` 버전 숫자도 함께 올려 주세요
+(브라우저 캐시 때문에 예전 파일이 보일 수 있습니다).
 
 ## 참고 정보
 
-- 네이버 플레이스: https://naver.me/GHZQFnEX
+- 네이버 플레이스: https://naver.me/GHZQFnEX (평점 4.29 · 리뷰 314개, 2026. 12. 기준)
 - 주소: 서울특별시 성동구 마장로35다길 10 (마장동축산물시장 내)
+- 전화: 02-2292-2210
 - 취급: 식육부산물 전문 도·소매 / 2008년 시작
+
+## 이미지·도식 출처
+
+- 메뉴 사진 8종: 이 사이트를 위해 AI로 생성한 이미지
+- 부위 도식 실루엣: Wikimedia Commons의 퍼블릭 도메인 자료를 골드 라인으로 재구성해 사용
+  - 소: `201409 cow.svg` (DBCLS 統合TV · Sebastian Wallroth, CC0)
+  - 돼지: `Pig silhouette 02.svg` (LadyofHats, 퍼블릭 도메인)
