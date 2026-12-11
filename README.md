@@ -1,10 +1,10 @@
 # KLESIS × BUHEUNG 2008 — 공식 홈페이지
 
-클레시스 × 부흥 2008 (마장동 부흥부산물 리뉴얼 브랜드)의 원페이지 사이트입니다.
+클레시스 × 부흥 2008 (마장동 부흥부산물 리뉴얼 브랜드)의 홈페이지입니다.
 
 - **배포 주소**: https://gaeun-song0323.github.io/klesis_buheung/
 - **저장소**: https://github.com/gaeun-song0323/klesis_buheung
-- 구성: Hero → Brand Story(3가지 약속 · 연혁) → **Menu & Cuts(부위 도식 · 품목 8종)** → **Order(주문서 작성)** → **Reviews(네이버 리뷰 · 후기 미리보기)** → **Location(3사 지도 길찾기)** → Footer
+- 구성: **클릭형 탭 전환** — Home(Hero·마무리) / Story(Brand Story · 3가지 약속 · 연혁) / **Menu(부위 도식 · 품목 8종)** / **Order(주문서 작성)** / **Reviews(네이버 리뷰 · 후기 미리보기)** / **Visit(3사 지도 길찾기)**. 탭을 누르면 해당 화면만 표시되고 URL 해시(`#home` `#story` `#menu` `#order` `#reviews` `#visit`)와 동기화됩니다.
 
 ## 파일 구성
 
@@ -12,7 +12,7 @@
 | --- | --- |
 | `index.html` | 페이지 본문과 메타태그(OG, Twitter, JSON-LD) |
 | `styles.css` | 다크 럭셔리 스타일 (딥 블랙 #050505 / 골드 #D4AF37·#E5C158) |
-| `app.js` | 채널 링크, 부위 도식, 품목 필터, 주문서 계산, 후기 저장, 섹션 표시 |
+| `app.js` | 채널 링크, 탭(뷰) 전환·해시 라우팅, 부위 도식, 품목 필터, 주문서 계산, 후기 저장 |
 | `assets/logo.png` · `logo.webp` · `logo-600.*` | 로고 원본에서 검은 배경을 투명하게 처리한 메인 비주얼 |
 | `assets/menu-*.jpg` · `.webp` | 메뉴 사진 8종 (AI 생성 이미지, 1200×1200) |
 | `assets/cut-cow.svg` · `cut-pig.svg` | 소·돼지 부위 도식 실루엣 (골드 라인) |
@@ -38,14 +38,14 @@ const STORE = { phone: "02-2292-2210", phoneDial: "+82222922210" };
 ```html
 <article class="menu-card" id="m-beef-deungsim"
          data-menu="m-beef-deungsim"        <!-- 주문서 연결 키 -->
-         data-name="한우 등심·채끝"          <!-- 주문서에 찍히는 이름 -->
+         data-name="수입산 소 등심·부채살"    <!-- 주문서에 찍히는 이름 -->
          data-animal="beef"                 <!-- beef | pork -->
-         data-cat="beef-steak"              <!-- 필터 분류: beef-steak | beef-boil | beef-bone | pork -->
-         data-offers="600g:42000:팩,1kg:68000:kg">  <!-- 용량:가격:단위 -->
+         data-cat="imported beef"           <!-- 필터 분류: domestic | imported | beef | pork (공백으로 여러 분류) -->
+         data-offers="600g:15000:팩,1kg:24000:kg">  <!-- 용량:가격:단위 -->
 ```
 
 - `data-offers` 형식: `용량:가격:단위` 를 쉼표로 구분 (`단위`는 `kg` / `팩` / `세트` / `박스`)
-- **취급 범위**: 소매(가정용 소포장)와 도매(업소·식당용 5kg·10kg 박스) 모두 가능. 품목은 정육·뼈 부위로 한정합니다.
+- **취급 범위**: 소매(가정용 소포장)와 도매(업소·식당용 5kg·10kg 박스) 모두 가능. 품목은 **국내산·수입산** 소·돼지 정육·뼈 부위로 한정합니다.
 - 카드 안의 `<h3>`, `menu-card__use`(사용 용도), `menu-card__price`(화면 표시 가격)도 같이 고쳐 주세요.
 - 가격을 실제 값으로 바꾼 뒤에는 `.notice`의 "예시" 안내 문구를 알맞게 수정하거나 지우면 됩니다.
 
@@ -93,7 +93,7 @@ const CHANNELS = {
 - 네이버 플레이스: https://naver.me/GHZQFnEX (평점 4.29 · 리뷰 314개, 2026. 12. 기준)
 - 주소: 서울특별시 성동구 마장로35다길 10 (마장동축산물시장 내)
 - 전화: 02-2292-2210
-- 취급: 식육부산물 전문 도·소매 / 2008년 시작
+- 취급: 국내산·수입산 소·돼지 정육 도·소매 / 2008년 시작
 
 ## 이미지·도식 출처
 

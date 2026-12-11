@@ -26,11 +26,11 @@ const STORE = {
 const CUTS = {
   "beef-deungsim": {
     label: "BEEF CUT · 01",
-    name: "등심 · 채끝",
-    en: "SIRLOIN & STRIP",
-    use: ["구이", "스테이크"],
-    price: "600g 42,000원~",
-    desc: "등심은 지방이 고르게 퍼지고 채끝은 결이 곱습니다. 두께를 1.5cm·2.5cm로 맞춰 구이·스테이크로 쓰기 좋게 손질합니다. 업소용은 덩어리로도 나갑니다.",
+    name: "등심 · 부채살",
+    en: "SIRLOIN & CHUCK FLAP",
+    use: ["구이", "스테이크", "불고기"],
+    price: "수입산 1kg 24,000원~",
+    desc: "미국·호주산 등심과 부채살. 등심은 지방이 고르게 퍼져 구이·스테이크에, 부채살은 결이 곱고 씹는 맛이 좋아 구이·불고기에 씁니다. 두께는 1.5cm·2.5cm로 맞춰 드립니다.",
     menu: "m-beef-deungsim",
   },
   "beef-yangji": {
@@ -38,8 +38,8 @@ const CUTS = {
     name: "양지 · 사태",
     en: "BRISKET & SHANK",
     use: ["국거리", "수육", "장조림"],
-    price: "1kg 27,000원~",
-    desc: "양지는 국물 맛의 기본이 되고, 사태는 결이 굵어 오래 끓여도 질기지 않습니다. 국거리·수육·장조림에 두루 씁니다.",
+    price: "수입산 1kg 13,000원~",
+    desc: "미국·호주산 양지와 사태. 양지는 국물 맛의 기본이 되고, 사태는 결이 굵어 오래 끓여도 질기지 않습니다. 국거리·수육·장조림에 두루 씁니다.",
     menu: "m-beef-yangji",
   },
   "beef-galbi": {
@@ -47,8 +47,8 @@ const CUTS = {
     name: "갈비 · LA갈비",
     en: "SHORT RIBS & LA GALBI",
     use: ["찜", "구이", "탕"],
-    price: "1kg 38,000원~",
-    desc: "찜용은 두툼하게, LA갈비용은 칼집을 넣어 얇게 손질합니다. 업소·식당용은 박스 단위로 준비해 드립니다.",
+    price: "수입산 1kg 19,000원~",
+    desc: "미국·호주산 갈비. 찜용은 두툼하게, LA갈비용은 칼집을 넣어 얇게 손질합니다. 업소·식당용은 박스 단위로 준비해 드립니다.",
     menu: "m-beef-galbi",
   },
   "beef-tail": {
@@ -56,8 +56,8 @@ const CUTS = {
     name: "꼬리 · 도가니",
     en: "OXTAIL & TENDON",
     use: ["곰탕", "수육", "보양"],
-    price: "1kg 24,000원~",
-    desc: "꼬리는 곰탕·꼬리찜에, 도가니는 쫀득한 식감으로 탕에 넣습니다. 뼈째 손질해 진공 포장해 드립니다.",
+    price: "국내산 1kg 22,000원~",
+    desc: "꼬리는 곰탕·꼬리찜에, 도가니는 쫀득한 식감으로 탕에 넣습니다. 국내산·수입산을 그날 입고 상태에 맞춰 골라 드리고, 뼈째 손질해 진공 포장합니다.",
     menu: "m-beef-tail",
   },
   "beef-sagol": {
@@ -65,8 +65,8 @@ const CUTS = {
     name: "사골 · 우족",
     en: "SAGOL & UJOK",
     use: ["곰탕", "설렁탕"],
-    price: "사골 1kg 8,000원~",
-    desc: "사골은 곰탕·설렁탕 국물의 기본이 되고, 우족은 콜라겐이 많아 수육·족편에 씁니다. 도매는 10kg 박스 단위로도 가능합니다.",
+    price: "국내산 세트 24,000원~",
+    desc: "사골은 곰탕·설렁탕 국물의 기본이 되고, 우족은 콜라겐이 많아 수육·족편에 씁니다. 국내산·수입산 모두 있고, 도매는 10kg 박스 단위로도 가능합니다.",
     menu: "m-beef-sagol",
   },
   "pork-mok": {
@@ -74,8 +74,8 @@ const CUTS = {
     name: "목살 · 항정",
     en: "NECK & JOWL",
     use: ["구이", "보쌈"],
-    price: "1kg 21,000원~",
-    desc: "목살은 지방이 고르게 섞여 구이·보쌈에 좋고, 항정은 근막 사이 지방으로 쫄깃합니다. 두께를 골라 주세요.",
+    price: "국내산 1kg 21,000원~",
+    desc: "국내산 목살은 지방이 고르게 섞여 구이·보쌈에 좋고, 항정은 근막 사이 지방으로 쫄깃합니다. 두께를 골라 주세요.",
     menu: "m-pork-mok",
   },
   "pork-samgyeop": {
@@ -83,8 +83,8 @@ const CUTS = {
     name: "삼겹 · 오겹",
     en: "PORK BELLY",
     use: ["구이", "수육"],
-    price: "1kg 22,000원~",
-    desc: "지방과 살코기가 층을 이룹니다. 구이용 1.2cm, 수육용 3cm로 두께를 맞춰 손질해 드립니다.",
+    price: "국내산 1kg 22,000원~",
+    desc: "국내산·수입산 삼겹·오겹. 지방과 살코기가 층을 이룹니다. 구이용 1.2cm, 수육용 3cm로 두께를 맞춰 손질해 드립니다.",
     menu: "m-pork-samgyeop",
   },
   "pork-galbi": {
@@ -93,7 +93,7 @@ const CUTS = {
     en: "PORK RIBS",
     use: ["찜", "바비큐", "탕"],
     price: "1kg 15,000원~",
-    desc: "등갈비는 양념 찜·바비큐에, 갈비는 감자탕에 많이 쓰입니다. 업소용은 박스 단위로 공급합니다.",
+    desc: "등갈비는 양념 찜·바비큐에, 갈비는 감자탕에 많이 쓰입니다. 국내산·수입산 모두 있으며, 업소용은 박스 단위로 공급합니다.",
     order: true,
   },
   "pork-leg": {
@@ -101,8 +101,8 @@ const CUTS = {
     name: "앞다리 · 뒷다리",
     en: "SHOULDER & LEG",
     use: ["찌개", "불고기", "업소용"],
-    price: "1kg 11,500원~",
-    desc: "지방이 적은 살코기로 찌개·불고기·볶음에 씁니다. 업소·식당용은 5kg·10kg 박스 도매로 나갑니다.",
+    price: "국내산 1kg 11,500원~",
+    desc: "지방이 적은 살코기로 찌개·불고기·볶음에 씁니다. 국내산·수입산 모두 있고, 업소·식당용은 5kg·10kg 박스 도매로 나갑니다.",
     menu: "m-pork-shoulder",
   },
   "pork-jok": {
@@ -151,7 +151,147 @@ const CUTS = {
     }
   });
 
-  /* 2. 등장 애니메이션 ---------------------------------------------- */
+  /* 2. 뷰(탭) 전환 — 클릭하면 해당 화면만 표시 ------------------------ */
+  const VIEW_ALIAS = {
+    home: "home", top: "home", main: "home",
+    story: "story", brand: "story", about: "story",
+    menu: "menu", order: "order", booking: "order",
+    reviews: "reviews", review: "reviews",
+    visit: "visit", location: "visit", contact: "visit",
+  };
+  const VIEW_NAMES = ["home", "story", "menu", "order", "reviews", "visit"];
+  const viewEls = {};
+  Array.prototype.forEach.call(document.querySelectorAll("[data-view]"), function (el) {
+    viewEls[el.getAttribute("data-view")] = el;
+  });
+
+  const header = document.getElementById("header");
+  const navLinks = Array.prototype.slice.call(document.querySelectorAll(".nav a, .dock a"));
+  const reduceMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  let currentView = null;
+
+  function viewOf(raw) {
+    const key = String(raw || "").toLowerCase();
+    return Object.prototype.hasOwnProperty.call(VIEW_ALIAS, key) ? VIEW_ALIAS[key] : null;
+  }
+
+  function withInstantScroll(fn) {
+    const root = document.documentElement;
+    const prev = root.style.scrollBehavior;
+    root.style.scrollBehavior = "auto";
+    fn();
+    root.style.scrollBehavior = prev;
+  }
+
+  function scrollPageTop() {
+    withInstantScroll(function () { window.scrollTo(0, 0); });
+  }
+
+  function scrollToEl(el, offset) {
+    if (!el) return;
+    const top = el.getBoundingClientRect().top + (window.scrollY || window.pageYOffset) - (offset || 0);
+    withInstantScroll(function () { window.scrollTo(0, Math.max(0, Math.round(top))); });
+  }
+
+  function headerOffset() {
+    return (header ? header.offsetHeight : 70) + 14;
+  }
+
+  function updateHeader() {
+    if (!header) return;
+    header.classList.toggle("is-scrolled", currentView !== "home" || (window.scrollY || window.pageYOffset) > 24);
+  }
+
+  function revealWithin(el) {
+    if (!el) return;
+    Array.prototype.forEach.call(el.querySelectorAll(".reveal:not(.is-in)"), function (node) {
+      const r = node.getBoundingClientRect();
+      if (r.top < (window.innerHeight || 0) * 0.96 && r.bottom > -40) node.classList.add("is-in");
+    });
+  }
+
+  function showView(name, opts) {
+    opts = opts || {};
+    name = viewOf(name) || "home";
+    const el = viewEls[name];
+    if (!el) return;
+    VIEW_NAMES.forEach(function (key) {
+      if (viewEls[key]) viewEls[key].classList.toggle("is-active", key === name);
+    });
+    currentView = name;
+    navLinks.forEach(function (a) {
+      const on = viewOf((a.getAttribute("href") || "").replace(/^#/, "")) === name;
+      a.classList.toggle("is-active", on);
+      if (on) a.setAttribute("aria-current", "page");
+      else a.removeAttribute("aria-current");
+    });
+    updateHeader();
+    if (!opts.keepScroll) scrollPageTop();
+    window.requestAnimationFrame(function () { revealWithin(el); });
+    window.setTimeout(function () { revealWithin(el); }, 150);
+  }
+
+  function resolveHash() {
+    let raw = "";
+    try { raw = decodeURIComponent((location.hash || "").replace(/^#/, "")); }
+    catch (err) { raw = (location.hash || "").replace(/^#/, ""); }
+    if (!raw) return { name: "home", el: null };
+    const byAlias = viewOf(raw);
+    if (byAlias) return { name: byAlias, el: null };
+    const el = document.getElementById(raw);
+    if (el) {
+      const owner = el.closest ? el.closest("[data-view]") : null;
+      return { name: owner ? owner.getAttribute("data-view") : "home", el: el };
+    }
+    return { name: "home", el: null };
+  }
+
+  function route() {
+    const found = resolveHash();
+    showView(found.name, { keepScroll: !!found.el });
+    if (found.el) {
+      window.setTimeout(function () { scrollToEl(found.el, headerOffset()); }, 40);
+    }
+  }
+
+  function go(name, opts) {
+    const target = viewOf(name) || "home";
+    const hash = "#" + target;
+    if ((location.hash || "") !== hash) {
+      try { history.pushState({ view: target }, "", hash); }
+      catch (err) { location.hash = target; }
+    }
+    showView(target, opts);
+  }
+
+  /* 내부 해시 링크는 모두 뷰 전환으로 처리 (뒤로가기·직접 링크는 hashchange/popstate) */
+  document.addEventListener("click", function (e) {
+    const a = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
+    if (!a || a.hasAttribute("download")) return;
+    const raw = (a.getAttribute("href") || "").replace(/^#/, "");
+    if (!raw) return;
+    if (!viewOf(raw) && !document.getElementById(raw)) return;
+    e.preventDefault();
+    if (viewOf(raw)) {
+      go(raw);
+    } else if ((location.hash || "") === "#" + raw) {
+      route();
+    } else {
+      location.hash = raw;
+    }
+  });
+
+  window.addEventListener("hashchange", route);
+  window.addEventListener("popstate", route);
+  if ("scrollRestoration" in history) {
+    try { history.scrollRestoration = "manual"; } catch (err) { /* 무시 */ }
+  }
+  if (!location.hash) {
+    try { history.replaceState({ view: "home" }, "", "#home"); } catch (err) { /* 무시 */ }
+  }
+  route();
+
+  /* 3. 등장 애니메이션 ---------------------------------------------- */
   const revealEls = document.querySelectorAll(".reveal");
   revealEls.forEach(function (el) {
     const delay = el.getAttribute("data-delay");
@@ -172,35 +312,16 @@ const CUTS = {
     revealEls.forEach(function (el) { el.classList.add("is-in"); });
   }
 
-  /* 3. 헤더 스크롤 상태 --------------------------------------------- */
-  const header = document.getElementById("header");
+  /* 4. 헤더 스크롤 상태 --------------------------------------------- */
   let lastY = -1;
   function onScroll() {
     const y = window.scrollY || window.pageYOffset;
     if (y === lastY) return;
     lastY = y;
-    header.classList.toggle("is-scrolled", y > 24);
+    updateHeader();
   }
   onScroll();
   window.addEventListener("scroll", onScroll, { passive: true });
-
-  /* 4. 현재 섹션 표시 (상단 내비 · 모바일 독) ------------------------ */
-  const sectionIds = ["story", "menu", "order", "reviews", "location"];
-  const sectionEls = sectionIds.map((id) => document.getElementById(id)).filter(Boolean);
-  const navLinks = Array.prototype.slice.call(document.querySelectorAll('.nav a, .dock a'));
-  function setActiveSection(id) {
-    navLinks.forEach(function (a) {
-      a.classList.toggle("is-active", a.getAttribute("href") === "#" + id);
-    });
-  }
-  if ("IntersectionObserver" in window && sectionEls.length) {
-    const secIo = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) {
-        if (e.isIntersecting) setActiveSection(e.target.id);
-      });
-    }, { rootMargin: "-45% 0px -50% 0px", threshold: 0 });
-    sectionEls.forEach((el) => secIo.observe(el));
-  }
 
   /* 5. 부위 도식 ---------------------------------------------------- */
   const cutDots = Array.prototype.slice.call(document.querySelectorAll("[data-cut]"));
@@ -209,6 +330,19 @@ const CUTS = {
 
   function clearCardFocus() {
     menuCards.forEach((c) => c.classList.remove("is-focus"));
+  }
+
+  /* 부위 도식 → 메뉴 탭의 해당 품목 카드로 이동 */
+  function openMenuCard(menuId) {
+    go("menu");
+    const card = document.getElementById(menuId);
+    if (!card) return;
+    clearCardFocus();
+    card.classList.add("is-focus");
+    window.setTimeout(function () {
+      card.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
+    }, 80);
+    window.setTimeout(function () { card.classList.remove("is-focus"); }, 4200);
   }
 
   function renderCut(id) {
@@ -251,27 +385,24 @@ const CUTS = {
     cutPanel.appendChild(meta);
 
     if (!cut.menu && cut.order) {
-      const link = document.createElement("a");
+      const link = document.createElement("button");
+      link.type = "button";
       link.className = "cutmap__panel-link";
-      link.href = "#order";
-      link.innerHTML = '<span>이 부위로 주문 문의</span><span aria-hidden="true">↓</span>';
+      link.innerHTML = '<span>이 부위로 주문 문의</span><span aria-hidden="true">→</span>';
+      link.addEventListener("click", function () {
+        go("order");
+        if (select) select.focus({ preventScroll: true });
+      });
       cutPanel.appendChild(link);
       return;
     }
 
     if (cut.menu) {
-      const link = document.createElement("a");
+      const link = document.createElement("button");
+      link.type = "button";
       link.className = "cutmap__panel-link";
-      link.href = "#" + cut.menu;
-      link.innerHTML = '<span>이 부위 품목 보기</span><span aria-hidden="true">↓</span>';
-      link.addEventListener("click", function () {
-        clearCardFocus();
-        const card = document.getElementById(cut.menu);
-        if (card) {
-          card.classList.add("is-focus");
-          window.setTimeout(function () { card.classList.remove("is-focus"); }, 3600);
-        }
-      });
+      link.innerHTML = '<span>이 부위 품목 보기</span><span aria-hidden="true">→</span>';
+      link.addEventListener("click", function () { openMenuCard(cut.menu); });
       cutPanel.appendChild(link);
     }
   }
@@ -307,7 +438,8 @@ const CUTS = {
         p.setAttribute("aria-pressed", on ? "true" : "false");
       });
       menuCards.forEach(function (card) {
-        const show = f === "all" || card.getAttribute("data-cat") === f;
+        const cats = (card.getAttribute("data-cat") || "").split(/\s+/);
+        const show = f === "all" || cats.indexOf(f) !== -1;
         card.classList.toggle("is-hidden", !show);
       });
     });
@@ -345,9 +477,9 @@ const CUTS = {
     select.appendChild(placeholder);
 
     groups.beef = document.createElement("optgroup");
-    groups.beef.label = "소 · 한우";
+    groups.beef.label = "소고기 · 국내산/수입산";
     groups.pork = document.createElement("optgroup");
-    groups.pork.label = "돼지 · 한돈";
+    groups.pork.label = "돼지고기 · 국내산/수입산";
 
     menuCards.forEach(function (card) {
       const menuId = card.getAttribute("data-menu");
@@ -530,19 +662,18 @@ const CUTS = {
   }
   recalc();
 
-  /* 7-2. 메뉴 카드 → 주문서로 담기 */
+  /* 7-2. 메뉴 카드 → 주문서로 담기 (주문 탭으로 즉시 전환) */
   document.querySelectorAll("[data-order-item]").forEach(function (btn) {
     btn.addEventListener("click", function () {
       const menuId = btn.getAttribute("data-order-item");
+      go("order");
       const target = Array.prototype.slice.call(select.options).find(function (o) { return o.value.indexOf(menuId + "::") === 0; });
       if (target) {
         select.value = target.value;
         setQtyMode(currentOffer());
         select.dispatchEvent(new Event("change"));
       }
-      const orderSection = document.getElementById("order");
-      if (orderSection) orderSection.scrollIntoView({ behavior: "smooth", block: "start" });
-      window.setTimeout(function () { if (select) select.focus({ preventScroll: true }); }, 620);
+      window.setTimeout(function () { if (select) select.focus({ preventScroll: true }); }, 280);
     });
   });
 

@@ -2201,3 +2201,35 @@ a { color: inherit; text-decoration: none; }
     justify-self: start;
   }
 }
+
+/* ── tab views (click navigation, 2026-12) ──────────────── */
+
+html.js .view { display: none; }
+html.js .view.is-active { display: block; }
+html.js .view + .view { border-top: 0; }
+
+html.js .view.is-active { animation: viewFade 0.4s var(--ease) both; }
+@keyframes viewFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.nav a.is-active { color: var(--gold-light); }
+.nav a.is-active::after { right: 0; }
+
+/* 부위 패널의 이동 링크를 버튼으로 쓸 때 */
+button.cutmap__panel-link {
+  background: none;
+  border: 0;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.3);
+  padding: 0 0 2px;
+  font-family: var(--sans);
+  font-weight: 300;
+  color: var(--gold-light);
+  cursor: pointer;
+}
+
+@media (max-width: 719px) {
+  .dock a { font-size: 9.5px; letter-spacing: 0.01em; }
+  .dock a svg { width: 16px; height: 16px; }
+}
