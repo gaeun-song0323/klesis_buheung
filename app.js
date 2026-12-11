@@ -5,7 +5,7 @@
      자동으로 바로가기 링크로 바뀝니다.
    · 품목·가격은 index.html 의 각 .menu-card 의 data-offers 에서
      읽어 주문서 선택지와 합계 계산에 씁니다.
-     형식: "용량:가격:단위,용량:가격:단위"  (예: 1kg:32000:kg,600g:20000:팩)
+     형식: "용량:가격:단위,용량:가격:단위"  (예: 1kg:27000:kg,600g:17000:팩 / 5kg:52000:박스)
    · 매장 전화번호는 STORE.phone 한 곳만 바꾸면 화면 전체에 반영됩니다.
 ------------------------------------------------------------- */
 const CHANNELS = {
@@ -21,97 +21,98 @@ const STORE = {
   phoneDial: "+82222922210",
 };
 
-/* 소·돼지 부위 도식에서 부위를 눌렀을 때 보여 줄 설명 */
+/* 소·돼지 부위 도식에서 부위를 눌렀을 때 보여 줄 설명
+   (정육·뼈 부위만 안내합니다) */
 const CUTS = {
-  "beef-yangji": {
+  "beef-deungsim": {
     label: "BEEF CUT · 01",
-    name: "양지 · 양",
-    en: "BRISKET & FLANK",
-    use: ["국거리", "수육", "전골"],
-    price: "1kg 27,000원~",
-    desc: "앞다리 안쪽에서 목까지 이어지는 부위로, 살코기와 지방이 고르게 섞여 있습니다. 오래 끓여도 질기지 않아 국거리·수육에 가장 많이 쓰입니다.",
-    menu: "m-yangji",
+    name: "등심 · 채끝",
+    en: "SIRLOIN & STRIP",
+    use: ["구이", "스테이크"],
+    price: "600g 42,000원~",
+    desc: "등심은 지방이 고르게 퍼지고 채끝은 결이 곱습니다. 두께를 1.5cm·2.5cm로 맞춰 구이·스테이크로 쓰기 좋게 손질합니다. 업소용은 덩어리로도 나갑니다.",
+    menu: "m-beef-deungsim",
   },
-  "beef-gopchang": {
+  "beef-yangji": {
     label: "BEEF CUT · 02",
-    name: "곱창 · 대창",
-    en: "GOPCHANG & DAECHANG",
-    use: ["구이", "전골"],
-    price: "1kg 32,000원~",
-    desc: "소의 작은창(곱창)과 큰창(대창). 곱창은 쫄깃하고 구수하며, 대창은 지방이 많아 소금구이로 구우면 고소합니다.",
-    menu: "m-gopchang",
+    name: "양지 · 사태",
+    en: "BRISKET & SHANK",
+    use: ["국거리", "수육", "장조림"],
+    price: "1kg 27,000원~",
+    desc: "양지는 국물 맛의 기본이 되고, 사태는 결이 굵어 오래 끓여도 질기지 않습니다. 국거리·수육·장조림에 두루 씁니다.",
+    menu: "m-beef-yangji",
   },
-  "beef-makchang": {
+  "beef-galbi": {
     label: "BEEF CUT · 03",
-    name: "막창",
-    en: "MAKCHANG",
-    use: ["숯불구이", "전골"],
-    price: "1kg 34,000원~",
-    desc: "소의 네 번째 위(막창). 두툼한 벌집 모양으로, 겉을 바삭하게 구우면 씹는 맛이 좋습니다.",
-    menu: "m-makchang",
+    name: "갈비 · LA갈비",
+    en: "SHORT RIBS & LA GALBI",
+    use: ["찜", "구이", "탕"],
+    price: "1kg 38,000원~",
+    desc: "찜용은 두툼하게, LA갈비용은 칼집을 넣어 얇게 손질합니다. 업소·식당용은 박스 단위로 준비해 드립니다.",
+    menu: "m-beef-galbi",
   },
-  "beef-special": {
+  "beef-tail": {
     label: "BEEF CUT · 04",
-    name: "특수부위",
-    en: "SPECIAL CUTS",
-    use: ["구이"],
-    price: "600g 39,000원~",
-    desc: "치마살·업진살·토시살처럼 한 마리에 조금씩만 나오는 부위. 지방이 적고 육향이 진해 구이로 인기가 많습니다.",
-    menu: "m-special",
+    name: "꼬리 · 도가니",
+    en: "OXTAIL & TENDON",
+    use: ["곰탕", "수육", "보양"],
+    price: "1kg 24,000원~",
+    desc: "꼬리는 곰탕·꼬리찜에, 도가니는 쫀득한 식감으로 탕에 넣습니다. 뼈째 손질해 진공 포장해 드립니다.",
+    menu: "m-beef-tail",
   },
   "beef-sagol": {
     label: "BEEF CUT · 05",
     name: "사골 · 우족",
     en: "SAGOL & UJOK",
-    use: ["곰탕", "수육"],
+    use: ["곰탕", "설렁탕"],
     price: "사골 1kg 8,000원~",
-    desc: "사골은 곰탕·설렁탕 국물의 기본이 되고, 우족은 콜라겐이 많아 수육·족편에 씁니다.",
-    menu: "m-sagol",
+    desc: "사골은 곰탕·설렁탕 국물의 기본이 되고, 우족은 콜라겐이 많아 수육·족편에 씁니다. 도매는 10kg 박스 단위로도 가능합니다.",
+    menu: "m-beef-sagol",
   },
-  "pork-hangjeong": {
+  "pork-mok": {
     label: "PORK CUT · 01",
-    name: "항정",
-    en: "HANGJEONG",
-    use: ["구이", "수육"],
+    name: "목살 · 항정",
+    en: "NECK & JOWL",
+    use: ["구이", "보쌈"],
     price: "1kg 21,000원~",
-    desc: "돼지 목에서 어깨로 이어지는 부위로, 근막 사이사이에 지방이 섞여 쫄깃합니다. 구이·수육 모두 좋습니다.",
-    menu: "m-pork-samgyeop",
-  },
-  "pork-osori": {
-    label: "PORK CUT · 02",
-    name: "오소리감투",
-    en: "OSORI GAMTU",
-    use: ["전골", "탕"],
-    price: "1kg 12,000원~",
-    desc: "돼지의 위(염통) 부위로 두툼하고 쫀득합니다. 매운탕·전골에 넣어 오래 끓여야 제 맛이 납니다.",
-    menu: "m-pork-osori",
-  },
-  "pork-gopchang": {
-    label: "PORK CUT · 03",
-    name: "돼지 곱창",
-    en: "PORK GOPCHANG",
-    use: ["구이", "전골"],
-    price: "1kg 18,000원~",
-    desc: "돼지의 작은창. 잡내를 잡아 손질해 두어 구이나 전골에 바로 쓸 수 있습니다.",
-    menu: "m-pork-offal",
+    desc: "목살은 지방이 고르게 섞여 구이·보쌈에 좋고, 항정은 근막 사이 지방으로 쫄깃합니다. 두께를 골라 주세요.",
+    menu: "m-pork-mok",
   },
   "pork-samgyeop": {
-    label: "PORK CUT · 04",
-    name: "삼겹",
-    en: "SAMGYEOP",
+    label: "PORK CUT · 02",
+    name: "삼겹 · 오겹",
+    en: "PORK BELLY",
     use: ["구이", "수육"],
-    price: "1kg 21,000원~",
-    desc: "돼지 배 부위로 지방과 살코기가 층을 이룹니다. 구이·수육 어디에나 무난하게 쓰입니다.",
+    price: "1kg 22,000원~",
+    desc: "지방과 살코기가 층을 이룹니다. 구이용 1.2cm, 수육용 3cm로 두께를 맞춰 손질해 드립니다.",
     menu: "m-pork-samgyeop",
   },
-  "pork-makchang": {
+  "pork-galbi": {
+    label: "PORK CUT · 03",
+    name: "갈비 · 등갈비",
+    en: "PORK RIBS",
+    use: ["찜", "바비큐", "탕"],
+    price: "1kg 15,000원~",
+    desc: "등갈비는 양념 찜·바비큐에, 갈비는 감자탕에 많이 쓰입니다. 업소용은 박스 단위로 공급합니다.",
+    order: true,
+  },
+  "pork-leg": {
+    label: "PORK CUT · 04",
+    name: "앞다리 · 뒷다리",
+    en: "SHOULDER & LEG",
+    use: ["찌개", "불고기", "업소용"],
+    price: "1kg 11,500원~",
+    desc: "지방이 적은 살코기로 찌개·불고기·볶음에 씁니다. 업소·식당용은 5kg·10kg 박스 도매로 나갑니다.",
+    menu: "m-pork-shoulder",
+  },
+  "pork-jok": {
     label: "PORK CUT · 05",
-    name: "돼지 막창",
-    en: "PORK MAKCHANG",
-    use: ["숯불구이"],
-    price: "1kg 18,000원~",
-    desc: "돼지의 큰창으로 두툼하고 쫄깃합니다. 숯불구이에 가장 많이 쓰이는 부위입니다.",
-    menu: "m-pork-offal",
+    name: "돈족 · 사골",
+    en: "TROTTERS & BONES",
+    use: ["족발", "육수"],
+    price: "1kg 6,000원~",
+    desc: "돈족은 족발·편육에, 돼지 사골은 국물 육수에 씁니다. 대량은 매장으로 문의해 주세요.",
+    order: true,
   },
 };
 
@@ -248,6 +249,15 @@ const CUTS = {
     cutPanel.appendChild(en);
     cutPanel.appendChild(desc);
     cutPanel.appendChild(meta);
+
+    if (!cut.menu && cut.order) {
+      const link = document.createElement("a");
+      link.className = "cutmap__panel-link";
+      link.href = "#order";
+      link.innerHTML = '<span>이 부위로 주문 문의</span><span aria-hidden="true">↓</span>';
+      cutPanel.appendChild(link);
+      return;
+    }
 
     if (cut.menu) {
       const link = document.createElement("a");
@@ -394,9 +404,7 @@ const CUTS = {
   function qtyLabel(offer, qty) {
     if (!offer) return "-";
     const n = Number.isInteger(qty) ? qty : qty.toFixed(1);
-    if (offer.unit === "kg") return n + "kg";
-    if (offer.unit === "세트") return n + "세트";
-    return n + "팩";
+    return n + (offer.unit || "팩");
   }
 
   function calc() {
@@ -478,7 +486,7 @@ const CUTS = {
     const isKg = offer.unit === "kg";
     qtyInput.step = isKg ? "0.5" : "1";
     qtyInput.min = isKg ? "0.5" : "1";
-    if (qtyHint) qtyHint.textContent = isKg ? "(kg)" : offer.unit === "세트" ? "(세트)" : "(팩)";
+    if (qtyHint) qtyHint.textContent = "(" + (offer.unit || "팩") + ")";
     const v = parseFloat(qtyInput.value);
     if (!isFinite(v) || v < Number(qtyInput.min)) qtyInput.value = qtyInput.min;
     recalc();

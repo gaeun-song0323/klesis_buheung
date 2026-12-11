@@ -36,15 +36,16 @@ const STORE = { phone: "02-2292-2210", phoneDial: "+82222922210" };
 아래 세 곳만 고치면 화면·주문서·합계 계산이 함께 바뀝니다.
 
 ```html
-<article class="menu-card" id="m-gopchang"
-         data-menu="m-gopchang"            <!-- 주문서 연결 키 -->
-         data-name="한우 곱창·대창 모둠"     <!-- 주문서에 찍히는 이름 -->
+<article class="menu-card" id="m-beef-deungsim"
+         data-menu="m-beef-deungsim"        <!-- 주문서 연결 키 -->
+         data-name="한우 등심·채끝"          <!-- 주문서에 찍히는 이름 -->
          data-animal="beef"                 <!-- beef | pork -->
-         data-cat="beef-offal"              <!-- 필터 분류 -->
-         data-offers="1kg:32000:kg,600g:20000:팩">  <!-- 용량:가격:단위 -->
+         data-cat="beef-steak"              <!-- 필터 분류: beef-steak | beef-boil | beef-bone | pork -->
+         data-offers="600g:42000:팩,1kg:68000:kg">  <!-- 용량:가격:단위 -->
 ```
 
-- `data-offers` 형식: `용량:가격:단위` 를 쉼표로 구분 (`단위`는 `kg` / `팩` / `세트`)
+- `data-offers` 형식: `용량:가격:단위` 를 쉼표로 구분 (`단위`는 `kg` / `팩` / `세트` / `박스`)
+- **취급 범위**: 소매(가정용 소포장)와 도매(업소·식당용 5kg·10kg 박스) 모두 가능. 품목은 정육·뼈 부위로 한정합니다.
 - 카드 안의 `<h3>`, `menu-card__use`(사용 용도), `menu-card__price`(화면 표시 가격)도 같이 고쳐 주세요.
 - 가격을 실제 값으로 바꾼 뒤에는 `.notice`의 "예시" 안내 문구를 알맞게 수정하거나 지우면 됩니다.
 

@@ -1003,6 +1003,55 @@ a { color: inherit; text-decoration: none; }
 }
 .notice strong { font-weight: 400; color: var(--gold-light); }
 
+/* ── 소매 / 도매 안내 ───────────────────────────────────── */
+
+.sale-modes {
+  display: grid;
+  gap: clamp(10px, 1.6vw, 14px);
+  margin-top: clamp(12px, 2vw, 16px);
+}
+@media (min-width: 640px) {
+  .sale-modes { grid-template-columns: 1fr 1fr; }
+}
+.sale-mode {
+  padding: clamp(16px, 2.2vw, 22px);
+  border: 1px solid var(--line-soft);
+  background:
+    radial-gradient(120% 100% at 0% 0%, rgba(212, 175, 55, 0.06), transparent 60%),
+    #070707;
+}
+.sale-mode__label {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0;
+  font-family: var(--latin);
+  font-size: 9px;
+  letter-spacing: 0.24em;
+  color: var(--gold-deep);
+}
+.sale-mode__label span {
+  font-family: var(--sans);
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  color: var(--gold-light);
+}
+.sale-mode__title {
+  margin: 8px 0 0;
+  font-family: var(--serif);
+  font-size: clamp(15px, 1.8vw, 17px);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  color: #f2ecdf;
+}
+.sale-mode__desc {
+  margin: 8px 0 0;
+  font-size: 12px;
+  line-height: 1.95;
+  color: #948b7d;
+  word-break: keep-all;
+}
+
 .btn--auto {
   width: auto;
   min-width: 150px;
@@ -1598,6 +1647,14 @@ a { color: inherit; text-decoration: none; }
   word-break: keep-all;
 }
 .order-note strong { font-weight: 400; color: var(--muted); }
+.order-note--wholesale {
+  padding: 12px 16px;
+  border: 1px solid var(--line-soft);
+  border-left: 1px solid var(--gold-deep);
+  background: rgba(212, 175, 55, 0.035);
+  color: var(--muted);
+}
+.order-note--wholesale strong { color: var(--gold-light); }
 .order-msg {
   grid-column: 1 / -1;
   margin: 0;
