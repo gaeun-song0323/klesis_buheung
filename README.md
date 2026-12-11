@@ -2,7 +2,7 @@
 
 클레시스 × 부흥 2008 (마장동 부흥부산물 리뉴얼 브랜드)의 2027년 6월 오픈을 알리는 원페이지 티저 사이트입니다.
 
-- 배포 주소: https://gaeun-song0323.github.io/klesis-buheung/
+- 배포 주소: https://gaeun-song0323.github.io/klesi/
 - 구성: Hero → Brand Story(3가지 약속·연혁) → Location & Contact(주소·네이버 플레이스·공식 채널) → Footer
 
 ## 파일
