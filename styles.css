@@ -2233,3 +2233,67 @@ button.cutmap__panel-link {
   .dock a { font-size: 9.5px; letter-spacing: 0.01em; }
   .dock a svg { width: 16px; height: 16px; }
 }
+
+/* ── 신선한 소고기 고르는 법 ───────────────────────────── */
+
+.beef-guide {
+  position: relative;
+  margin-top: clamp(26px, 4vw, 42px);
+  padding: clamp(24px, 3.6vw, 36px);
+  border: 1px solid var(--line);
+  background:
+    linear-gradient(150deg, rgba(212, 175, 55, 0.07), rgba(5, 5, 5, 0) 58%),
+    #080807;
+}
+.beef-guide::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 3px;
+  height: 100%;
+  background: linear-gradient(to bottom, var(--gold), rgba(212, 175, 55, 0));
+}
+.beef-guide__label {
+  margin: 0 0 10px;
+  font-family: var(--latin);
+  font-size: 9.5px;
+  letter-spacing: 0.3em;
+  color: var(--gold);
+}
+.beef-guide__title {
+  margin: 0 0 clamp(14px, 2vw, 20px);
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(17px, 2.3vw, 22px);
+  letter-spacing: 0.01em;
+  color: #f2ecdf;
+}
+.beef-guide__body { display: grid; gap: 10px; }
+.beef-guide__text {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 2;
+  color: #9a9080;
+  word-break: keep-all;
+}
+.beef-guide__checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: clamp(16px, 2.4vw, 22px) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.beef-guide__checks li {
+  padding: 5px 13px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(212, 175, 55, 0.04);
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  color: var(--gold-light);
+}
+@media (min-width: 760px) {
+  .beef-guide__body { grid-template-columns: 1fr 1fr; gap: 10px 36px; }
+}

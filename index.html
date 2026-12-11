@@ -41,7 +41,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Noto+Sans+KR:wght@300;400;500&family=Noto+Serif+KR:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261211j">
+<link rel="stylesheet" href="styles.css?v=20261211l">
 
 <!-- Structured data -->
 <script type="application/ld+json">
@@ -301,12 +301,17 @@
             <figcaption class="cutmap__cap"><span>BEEF</span> 소 · 부위 도식</figcaption>
             <div class="cutmap__stage">
               <div class="cutmap__shot">
-              <img class="cutmap__img" src="assets/cut-cow.svg" width="404" height="300" loading="lazy" decoding="async" alt="소 측면 실루엣 — 1 등심·부채살, 2 양지·사태, 3 갈비, 4 꼬리·도가니, 5 사골·우족 위치 표시">
-              <button class="cutmap__dot" type="button" data-cut="beef-deungsim" style="--x:64.8%;--y:22%" aria-label="소 등심·부채살 부위 설명 보기"><span>1</span></button>
-              <button class="cutmap__dot" type="button" data-cut="beef-yangji" style="--x:35%;--y:51%" aria-label="소 양지·사태 부위 설명 보기"><span>2</span></button>
-              <button class="cutmap__dot" type="button" data-cut="beef-galbi" style="--x:56.2%;--y:37.7%" aria-label="소 갈비 부위 설명 보기"><span>3</span></button>
-              <button class="cutmap__dot" type="button" data-cut="beef-tail" style="--x:80.2%;--y:48%" aria-label="소 꼬리·도가니 부위 설명 보기"><span>4</span></button>
-              <button class="cutmap__dot" type="button" data-cut="beef-sagol" style="--x:40.1%;--y:86%" aria-label="소 사골·우족 부위 설명 보기"><span>5</span></button>
+              <img class="cutmap__img" src="assets/cut-cow.svg" width="404" height="300" loading="lazy" decoding="async" alt="소 측면 실루엣 — 1 목심, 2 등심, 3 채끝, 4 안심, 5 우둔, 6 설도, 7 앞다리, 8 갈비, 9 사태, 10 양지 위치 표시">
+              <button class="cutmap__dot" type="button" data-cut="beef-moksim" style="--x:30%;--y:26%" aria-label="소 목심 부위 설명 보기"><span>1</span></button>
+              <button class="cutmap__dot" type="button" data-cut="beef-deungsim" style="--x:53%;--y:21%" aria-label="소 등심 부위 설명 보기"><span>2</span></button>
+              <button class="cutmap__dot" type="button" data-cut="beef-chaekkeut" style="--x:69%;--y:21%" aria-label="소 채끝 부위 설명 보기"><span>3</span></button>
+              <button class="cutmap__dot" type="button" data-cut="beef-ansim" style="--x:72%;--y:33%" aria-label="소 안심 부위 설명 보기"><span>4</span></button>
+              <button class="cutmap__dot" type="button" data-cut="beef-udun" style="--x:81%;--y:25%" aria-label="소 우둔 부위 설명 보기"><span>5</span></button>
+              <button class="cutmap__dot" type="button" data-cut="beef-seoldo" style="--x:81%;--y:47%" aria-label="소 설도 부위 설명 보기"><span>6</span></button>
+              <button class="cutmap__dot" type="button" data-cut="beef-apdari" style="--x:36%;--y:43%" aria-label="소 앞다리 부위 설명 보기"><span>7</span></button>
+              <button class="cutmap__dot" type="button" data-cut="beef-galbi" style="--x:55%;--y:36%" aria-label="소 갈비 부위 설명 보기"><span>8</span></button>
+              <button class="cutmap__dot" type="button" data-cut="beef-satae" style="--x:40%;--y:76%" aria-label="소 사태 부위 설명 보기"><span>9</span></button>
+              <button class="cutmap__dot" type="button" data-cut="beef-yangji" style="--x:32%;--y:54%" aria-label="소 양지 부위 설명 보기"><span>10</span></button>
               </div>
             </div>
           </figure>
@@ -327,9 +332,31 @@
         </div>
 
         <aside class="cutmap__panel" id="cut-panel" aria-live="polite">
-          <p class="cutmap__panel-empty">부위 표시(<span class="cutmap__panel-num">1</span>~<span class="cutmap__panel-num">5</span>)를 눌러 보세요.<br>어느 부위인지, 어떤 요리에 쓰는지 바로 보실 수 있습니다.</p>
+          <p class="cutmap__panel-empty">부위 표시(<span class="cutmap__panel-num">1</span>~<span class="cutmap__panel-num">10</span>)를 눌러 보세요.<br>어느 부위인지, 어떤 요리에 쓰는지 바로 보실 수 있습니다.</p>
         </aside>
       </div>
+
+      <!-- 고르는 법 -->
+      <section class="beef-guide reveal" aria-labelledby="beef-guide-title">
+        <p class="beef-guide__label">HOW TO CHOOSE</p>
+        <h3 class="beef-guide__title" id="beef-guide-title">신선한 소고기 고르는 법</h3>
+        <div class="beef-guide__body">
+          <p class="beef-guide__text">
+            소고기는 부위마다 지방 함량과 근육 사용량이 달라 맛과 식감이 다릅니다.
+            요리 목적에 맞는 부위를 고르는 것이 가장 중요합니다.
+          </p>
+          <p class="beef-guide__text">
+            신선한 고기는 밝은 선홍색을 띠고, 지방은 유백색(크림색)으로 고르게 분포되어 있습니다.
+            표면이 건조하지 않고 탄력이 있으며, 불쾌한 냄새가 나지 않는 고기를 고르세요.
+          </p>
+        </div>
+        <ul class="beef-guide__checks" role="list">
+          <li>밝은 선홍색 살코기</li>
+          <li>유백색(크림색) 지방</li>
+          <li>촉촉한 표면 · 탄력</li>
+          <li>불쾌한 냄새 없음</li>
+        </ul>
+      </section>
 
       <!-- 품목 -->
       <div class="menu-filter" role="group" aria-label="품목 분류">
@@ -936,6 +963,6 @@
   </a>
 </nav>
 
-<script src="app.js?v=20261211k"></script>
+<script src="app.js?v=20261211l"></script>
 </body>
 </html>

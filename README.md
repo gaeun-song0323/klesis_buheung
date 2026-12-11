@@ -4,7 +4,7 @@
 
 - **배포 주소**: https://gaeun-song0323.github.io/klesis_buheung/
 - **저장소**: https://github.com/gaeun-song0323/klesis_buheung
-- 구성: **클릭형 탭 전환** — Home(Hero·마무리) / Story(Brand Story · 3가지 약속 · 연혁) / **Menu(부위 도식 · 품목 8종)** / **Order(주문서 작성)** / **Reviews(네이버 리뷰 · 후기 미리보기)** / **Visit(3사 지도 길찾기)**. 탭을 누르면 해당 화면만 표시되고 URL 해시(`#home` `#story` `#menu` `#order` `#reviews` `#visit`)와 동기화됩니다.
+- 구성: **클릭형 탭 전환** — Home(Hero·마무리) / Story(Brand Story · 3가지 약속 · 연혁) / **Menu(소 10부위·돼지 5부위 도식 · 품목 8종 · 고르는 법)** / **Order(주문서 작성)** / **Reviews(네이버 리뷰 · 후기 미리보기)** / **Visit(3사 지도 길찾기)**. 탭을 누르면 해당 화면만 표시되고 URL 해시(`#home` `#story` `#menu` `#order` `#reviews` `#visit`)와 동기화됩니다.
 
 ## 파일 구성
 
