@@ -130,8 +130,7 @@ a { color: inherit; text-decoration: none; }
 .brand__mark {
   width: 30px;
   height: 30px;
-  opacity: 0.9;
-  mix-blend-mode: screen;
+  opacity: 1;
 }
 .brand__name {
   font-family: var(--latin);
@@ -249,13 +248,12 @@ a { color: inherit; text-decoration: none; }
   margin: 0 auto clamp(20px, 4vh, 38px);
   width: clamp(230px, 52vw, 380px);
 }
+.hero__logo picture { display: block; }
 .hero__logo img {
   width: 100%;
-  mix-blend-mode: screen;
-  -webkit-mask-image: radial-gradient(115% 115% at 50% 50%, #000 62%, transparent 92%);
-  mask-image: radial-gradient(115% 115% at 50% 50%, #000 62%, transparent 92%);
+  height: auto;
   animation: float 11s ease-in-out infinite;
-  filter: drop-shadow(0 0 40px rgba(212, 175, 55, 0.12));
+  filter: drop-shadow(0 0 46px rgba(212, 175, 55, 0.16));
 }
 @keyframes float {
   0%, 100% { transform: translateY(0) scale(1); }
@@ -885,7 +883,7 @@ a { color: inherit; text-decoration: none; }
   letter-spacing: 0.26em;
   color: var(--gold-light);
 }
-.site-footer__brand img { width: 26px; height: 26px; mix-blend-mode: screen; opacity: 0.85; }
+.site-footer__brand img { width: 26px; height: 26px; opacity: 0.95; }
 .site-footer__addr {
   margin: 0;
   font-size: 11.5px;
@@ -954,6 +952,10 @@ a { color: inherit; text-decoration: none; }
   .hero__title { font-size: clamp(19.5px, 5.2vw, 26px); line-height: 1.72; }
   .badge { gap: 10px; padding: 10px clamp(16px, 5vw, 24px); }
   .badge__label, .badge__date { letter-spacing: 0.2em; font-size: clamp(10px, 2.6vw, 12px); }
+}
+
+@media (max-height: 880px) and (min-width: 720px) {
+  .scroll-cue { display: none; }
 }
 
 @media (max-width: 380px) {
