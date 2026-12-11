@@ -2297,3 +2297,10 @@ button.cutmap__panel-link {
 @media (min-width: 760px) {
   .beef-guide__body { grid-template-columns: 1fr 1fr; gap: 10px 36px; }
 }
+
+/* 도식 마커 — 10부위(돼지)용 컴팩트 사이즈 */
+.cutmap__dot--sm {
+  width: 24px;
+  height: 24px;
+  font-size: 9.5px;
+}
